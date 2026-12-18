@@ -15,6 +15,7 @@ const periods = [
   { id: 'monthly', title: de ? 'Monatliche Unterstützung' : 'Monthly support' },
   { id: 'once', title: de ? 'Erfasste Einmalspenden' : 'One-time donations to date' },
 ] as const;
+const hasNames = platforms.some(({ id }) => periods.some(period => reports[id][period.id]?.names.length));
 function amount({ cents, currency }: Support) {
   return new Intl.NumberFormat(lang, {
     style: 'currency', currency, currencyDisplay: 'code', minimumFractionDigits: cents % 100 ? 2 : 0,
@@ -65,9 +66,14 @@ function amount({ cents, currency }: Support) {
       );
     })}
   </div>
-  <p>{de
-    ? 'Zusagen und Einmalspenden enthalten auch anonyme Beiträge. Wir zeigen sie vor Gebühren an, sofern keine Schätzung angegeben ist. Wir nennen nur öffentliche GitHub-Namen und freigegebene Patreon-Namen.'
-    : 'Pledges and donations include anonymous contributions. Amounts are before fees unless marked as estimates. We only list public GitHub handles and Patreon names shared with permission.'}</p>
+  <p>
+    {de
+      ? 'Die Summen enthalten auch anonyme Beiträge. Alle Beträge außer Schätzungen sind vor Abzug der Gebühren angegeben.'
+      : 'Totals include anonymous contributions. Amounts are before fees unless marked as estimates.'}
+    {hasNames && (de
+      ? ' Wir nennen nur öffentliche GitHub-Namen und freigegebene Patreon-Namen.'
+      : ' We only list public GitHub handles and Patreon names shared with permission.')}
+  </p>
 </section>
 <style>
   #supporters { margin-bottom: var(--space); }
@@ -84,5 +90,6 @@ function amount({ cents, currency }: Support) {
   ul { list-style: none; padding: 0; margin: .4rem 0; overflow-wrap: anywhere; }
   small, p { font-size: .9rem; color: var(--copy); font-weight: 400; }
   small a { text-decoration: underline; text-underline-offset: .2em; }
+  time { display: inline-block; }
   @media (max-width: 760px) { .totals { grid-template-columns: minmax(0, 1fr); gap: 1rem; } }
 </style>

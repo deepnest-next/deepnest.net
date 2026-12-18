@@ -1,6 +1,10 @@
 {
   "defaultLanguage": "en",
   "languages": ["en", "de"],
+  "showSponsorNames": {
+    "github": false,
+    "patreon": false
+  },
   "enableFeed": true,
   "enableDocs": true
 }

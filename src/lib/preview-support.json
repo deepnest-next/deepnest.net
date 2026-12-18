@@ -3,18 +3,13 @@
     "monthly": {
       "cents": 1000,
       "currency": "USD",
-      "names": [
-        "dorkmo"
-      ],
+      "names": [],
       "date": "2026-12-18"
     },
     "once": {
       "cents": 4000,
       "currency": "USD",
-      "names": [
-        "issayori",
-        "ocbd73"
-      ],
+      "names": [],
       "date": "2026-12-18"
     }
   },

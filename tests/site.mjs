@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import { existsSync, globSync, readFileSync } from 'node:fs';
 import settings from '../config.page.json' with { type: 'json' };
+import { showSponsorNames } from '../src/lib/sponsors.ts';
 
 if (existsSync('.env')) process.loadEnvFile();
 const docs = (process.env.ENABLE_DOCS ?? String(settings.enableDocs)) === 'true';
+const showNames = showSponsorNames(settings.showSponsorNames);
 const read = file => readFileSync('_site/' + file, 'utf8');
 const sitemap = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => new URL(m[1]).pathname);
 const pages = globSync('**/index.html', { cwd: '_site' }).map(file => '/' + file.slice(0, -10));
@@ -31,6 +33,9 @@ for (const lang of ['en', 'de']) {
   const supporters = read(lang === 'de' ? 'de/sponsoren/index.html' : 'en/sponsoring/index.html');
   for (const id of ['supporters', 'monthly-pledges', 'one-time-donations']) assert.ok(supporters.includes(`id="${id}"`));
   assert.doesNotMatch(supporters, /PATREON_|GITHUB_TOKEN|sponsorEntity|will_pay_amount_cents/);
+  const report = supporters.split('id="supporters"')[1].split('</p>')[0];
+  if (!showNames.github) assert.doesNotMatch(report, /href="https:\/\/github\.com\//);
+  if (!showNames.github && !showNames.patreon) assert.doesNotMatch(report, /<(?:ul|li)\b/);
   assert.ok(existsSync(`_site/${lang}/404.html`));
   assert.ok(sitemap.includes(`/${lang}/blog/`));
   assert.equal(sitemap.includes(`/${lang}/docs/`), docs);
