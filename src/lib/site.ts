@@ -8,6 +8,8 @@ export const docsEnabled = import.meta.env.ENABLE_DOCS === undefined
   : import.meta.env.ENABLE_DOCS === 'true';
 export const feedEnabled = settings.enableFeed;
 export const github = 'https://github.com/deepnest-next/deepnest';
+export const githubSponsors = 'https://github.com/sponsors/deepnest-next';
+export const patreon = 'https://www.patreon.com/c/deepnest_next';
 export const discord = 'https://discord.gg/z8CjG94PYk';
 
 export const routes = {

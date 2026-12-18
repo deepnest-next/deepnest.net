@@ -3,7 +3,7 @@ import Icon from './Icon.astro';
 import DonationHistory from './DonationHistory.astro';
 import Supporters from './Supporters.astro';
 import { getDonationHistory } from '../lib/sponsors';
-import type { Lang } from '../lib/site';
+import { githubSponsors, patreon, type Lang } from '../lib/site';
 
 interface Props { lang: Lang }
 const de = Astro.props.lang === 'de';
@@ -36,8 +36,8 @@ const questions = de ? [
           : 'Thank you to everyone who supports deepnest-next. Your contributions help us fix bugs, develop new features and keep the software free for everyone.'}
     </p>
     <div class="actions">
-      <a class="button" href="https://github.com/sponsors/deepnest-next"><Icon name="github" /> GitHub Sponsors</a>
-      <a class="button secondary" href="https://www.patreon.com/c/deepnest_next"><Icon name="patreon" size={18} /> Patreon</a>
+      <a class="button" href={githubSponsors}><Icon name="github" /> GitHub Sponsors</a>
+      <a class="button secondary" href={patreon}><Icon name="patreon" size={18} /> Patreon</a>
     </div>
   </div>
 </div>

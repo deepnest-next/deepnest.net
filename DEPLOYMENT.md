@@ -43,6 +43,8 @@ Each `test:site` command builds the site and checks the generated pages, donatio
 
 Each build reads the [GitHub releases](https://github.com/deepnest-next/deepnest/releases) once for both languages. The downloads section shows the newest stable release and, when available, the newest published prerelease tagged `vX.Y.Z-beta` or `vX.Y.Z-beta.N`. Drafts, alphas and release candidates are excluded. The main download and `/app_notifications.json` stay on stable. GitHub hosts the files. A new release or updated download count requires a rebuild.
 
+The [homepage donation appeal](src/components/DonationPrompt.astro) links to the localized sponsors page. Selecting a file opens a voluntary donation prompt. Both payment links use the same destinations as the sponsors page, configured in [site.ts](src/lib/site.ts). Downloads remain free. Without JavaScript the original file links still work directly.
+
 On Cloudflare preview branches only, a network, authentication, rate-limit or server error can trigger a warning and load reviewed [stable](src/lib/preview-release.json) and [beta](src/lib/preview-beta-release.json) snapshots. Update these together from published releases, keeping only the public fields the validator consumes. Local and production builds stop on GitHub outages. Invalid release data stops any build.
 
 Keep app announcements in `content/notifications/`. Copy an existing entry and give it a unique filename in `YYYY-MM-DD-<id>.md` format. The app ID comes from the filename without the date prefix. Keep existing filenames stable to avoid showing an announcement again.
