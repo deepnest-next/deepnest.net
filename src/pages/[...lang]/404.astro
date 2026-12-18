@@ -1,0 +1,21 @@
+---
+import Page from '../../layouts/Page.astro';
+import { labels, languages, defaultLanguage, type Lang } from '../../lib/site';
+export function getStaticPaths() {
+  return [undefined, ...languages].map(lang => ({ params: { lang }, props: { lang: lang ?? defaultLanguage } }));
+}
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const title = lang === 'de' ? 'Seite nicht gefunden' : 'Page not found';
+---
+<Page lang={lang} title={title} alternate={null} noindex>
+  <div class="container section">
+    <p class="eyebrow">404</p>
+    <h1>{title}</h1>
+    <p class="lead">{lang === 'de' ? 'Diese Seite wurde verschoben oder existiert nicht mehr.' :
+      'This page has moved or no longer exists.'}</p>
+    <a class="button" href={`/${lang}/`}>{labels[lang].home}</a>
+  </div>
+</Page>
+<style>a { margin-top: 2rem; }</style>

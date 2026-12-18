@@ -1,0 +1,33 @@
+---
+import Page from '../../layouts/Page.astro';
+import Sponsors from '../../components/Sponsors.astro';
+import { labels, languages, routes, type Lang } from '../../lib/site';
+
+export function getStaticPaths() {
+  return languages.flatMap(lang => Object.entries(routes[lang]).map(([key, page]) => ({
+    params: { lang, page }, props: { lang, key },
+  })));
+}
+
+interface Props { lang: Lang; key: keyof typeof routes.en }
+const { lang, key } = Astro.props;
+const other = lang === 'de' ? 'en' : 'de';
+const alternate = `/${other}/${routes[other][key]}/`;
+const legal = import.meta.glob<string>('/src/content/legal/*/*.html', { query: '?raw', import: 'default' });
+const source = key === 'sponsors' ? 'src/components/Sponsors.astro' : `src/content/legal/${lang}/${key}.html`;
+const title = lang === 'de' && key === 'privacy' ? 'Datenschutzerklärung' : labels[lang][key];
+const anchor = key === 'privacy' ? lang === 'de' ? 'datenschutzerklaerung' : 'privacy-policy' : routes[lang][key];
+---
+<Page {lang} {title} {source} {alternate}>
+  {key === 'sponsors' ? <Sponsors {lang} /> : (
+    <article class="container section">
+      <h1 id={anchor}>{title}</h1>
+      <div class="prose" set:html={await legal['/' + source]()} />
+    </article>
+  )}
+</Page>
+
+<style>
+  article { max-width: 780px; }
+  h1 { font-size: clamp(2.15rem, 5vw, 3.65rem); margin-bottom: 2rem; }
+</style>

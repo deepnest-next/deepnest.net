@@ -1,0 +1,132 @@
+{
+  "releases": [
+    {
+      "url": "https://api.github.com/repos/deepnest-next/deepnest/releases/217538273",
+      "id": 217538273,
+      "tag_name": "v1.5.5",
+      "name": "v1.5.5",
+      "draft": false,
+      "prerelease": false,
+      "created_at": "2025-05-08T18:50:15Z",
+      "published_at": "2025-05-09T08:42:51Z",
+      "html_url": "https://github.com/deepnest-next/deepnest/releases/tag/v1.5.5",
+      "assets": [
+        {
+          "name": "deepnest-v1.5.5-darwin-arm64.zip",
+          "state": "uploaded",
+          "content_type": "application/zip",
+          "size": 304788627,
+          "download_count": 70,
+          "browser_download_url": "https://github.com/deepnest-next/deepnest/releases/download/v1.5.5/deepnest-v1.5.5-darwin-arm64.zip"
+        }
+      ]
+    },
+    {
+      "url": "https://api.github.com/repos/deepnest-next/deepnest/releases/453816519",
+      "id": 453816519,
+      "tag_name": "v1.6.0-beta.1",
+      "name": "v1.6.0-beta.1",
+      "draft": false,
+      "prerelease": true,
+      "created_at": "2026-11-21T16:19:31Z",
+      "published_at": "2026-11-21T16:24:22Z",
+      "html_url": "https://github.com/deepnest-next/deepnest/releases/tag/v1.6.0-beta.1",
+      "assets": [
+        {
+          "name": "deepnest-v1.6.0-beta.1-darwin-arm64.zip",
+          "state": "uploaded",
+          "content_type": "application/zip",
+          "size": 123673967,
+          "download_count": 62,
+          "browser_download_url": "https://github.com/deepnest-next/deepnest/releases/download/v1.6.0-beta.1/deepnest-v1.6.0-beta.1-darwin-arm64.zip"
+        }
+      ]
+    },
+    {
+      "url": "https://api.github.com/repos/deepnest-next/deepnest/releases/453816519",
+      "id": 453816519,
+      "tag_name": "v1.6.0",
+      "name": "v1.6.0",
+      "draft": true,
+      "prerelease": false,
+      "created_at": "2026-11-21T16:19:31Z",
+      "published_at": null,
+      "html_url": "https://github.com/deepnest-next/deepnest/releases/tag/untagged-0123456789abcdef",
+      "assets": []
+    },
+    {
+      "url": "https://api.github.com/repos/deepnest-next/deepnest/releases/219519202",
+      "id": 219519202,
+      "tag_name": "v1.5.6",
+      "name": "v1.5.6",
+      "draft": false,
+      "prerelease": false,
+      "created_at": "2025-05-19T13:42:21Z",
+      "published_at": "2025-05-19T13:43:38Z",
+      "html_url": "https://github.com/deepnest-next/deepnest/releases/tag/v1.5.6",
+      "assets": [
+        {
+          "name": "deepnest-v1.5.6-darwin-arm64.zip",
+          "state": "uploaded",
+          "content_type": "application/zip",
+          "size": 304703221,
+          "download_count": 2874,
+          "browser_download_url": "https://github.com/deepnest-next/deepnest/releases/download/v1.5.6/deepnest-v1.5.6-darwin-arm64.zip"
+        },
+        {
+          "name": "deepnest-v1.5.6-darwin-x64.zip",
+          "state": "uploaded",
+          "content_type": "application/zip",
+          "size": 319921922,
+          "download_count": 2326,
+          "browser_download_url": "https://github.com/deepnest-next/deepnest/releases/download/v1.5.6/deepnest-v1.5.6-darwin-x64.zip"
+        },
+        {
+          "name": "deepnest-v1.5.6-linux-arm64.zip",
+          "state": "uploaded",
+          "content_type": "application/zip",
+          "size": 121364928,
+          "download_count": 242,
+          "browser_download_url": "https://github.com/deepnest-next/deepnest/releases/download/v1.5.6/deepnest-v1.5.6-linux-arm64.zip"
+        }
+      ]
+    },
+    {
+      "url": "https://api.github.com/repos/deepnest-next/deepnest/releases/209869404",
+      "id": 209869404,
+      "tag_name": "v1.5.4",
+      "name": "v1.5.4 - re-Release",
+      "draft": false,
+      "prerelease": false,
+      "created_at": "2025-04-02T14:07:35Z",
+      "published_at": "2025-04-02T14:08:57Z",
+      "html_url": "https://github.com/deepnest-next/deepnest/releases/tag/v1.5.4",
+      "assets": [
+        {
+          "name": "deepnest-v1.5.4-darwin-arm64.zip",
+          "state": "uploaded",
+          "content_type": "application/zip",
+          "size": 303658492,
+          "download_count": 215,
+          "browser_download_url": "https://github.com/deepnest-next/deepnest/releases/download/v1.5.4/deepnest-v1.5.4-darwin-arm64.zip"
+        }
+      ]
+    }
+  ],
+  "notificationBody": "\n## We have released v1.6.0-beta.1!\n\n<p style=\"font-size: 16px; line-height: 1.6; margin-bottom: 15px;\">\nI don't want to talk to much, so this link will tell all <a href=\"https://github.com/deepnest-next/deepnest/releases/tag/v1.6.0-beta.1\" target=\"_blank\" style=\"color: #007bff; text-decoration: none;\">v1.6.0-beta.1</a>.</p>\n\n<p style=\"font-size: 16px; line-height: 1.6; margin-bottom: 15px;\">\nSorry for the long absence! There were a lot of family matters that required my attention. I hope you still love deepnest-next, though. </p>\n\n<p style=\"font-size: 14px; color: #777; text-align: center; margin-top: 30px;\">Many good wishes!<br>From your deepnest-next team!</p>\n\n",
+  "oldPayload": {
+    "notifications": [
+      {
+        "title": "New v1.6.0-beta.1 Release available",
+        "type": "important",
+        "date": "2026-11-21T23:00:00.000Z",
+        "uuid": "notifications_0000-001",
+        "content": "<h2>We have released v1.6.0-beta.1!</h2>\n<p style=\"font-size: 16px; line-height: 1.6; margin-bottom: 15px;\">\nI don't want to talk to much, so this link will tell all <a href=\"https://github.com/deepnest-next/deepnest/releases/tag/v1.6.0-beta.1\" target=\"_blank\" style=\"color: #007bff; text-decoration: none;\">v1.6.0-beta.1</a>.</p>\n<p style=\"font-size: 16px; line-height: 1.6; margin-bottom: 15px;\">\nSorry for the long absence! There were a lot of family matters that required my attention. I hope you still love deepnest-next, though. </p>\n<p style=\"font-size: 14px; color: #777; text-align: center; margin-top: 30px;\">Many good wishes!<br>From your deepnest-next team!</p>\n"
+      }
+    ],
+    "meta": {
+      "lastUpdated": "2026-12-18T08:15:49.274Z",
+      "version": "1.5.6"
+    }
+  }
+}

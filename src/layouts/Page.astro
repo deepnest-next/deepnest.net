@@ -1,0 +1,120 @@
+---
+import Brand from '../components/Brand.astro';
+import Header from '../components/Header.astro';
+import Icon from '../components/Icon.astro';
+import { discord, docsEnabled, feedEnabled, github, labels, routes, type Lang } from '../lib/site';
+import '../styles/site.css';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description?: string;
+  alternate?: string | null;
+  source?: string;
+  noindex?: boolean;
+}
+
+const { lang, title, description = labels[lang].description, source, noindex } = Astro.props;
+const t = labels[lang];
+const home = `/${lang}/`;
+const other = lang === 'en' ? 'de' : 'en';
+const { alternate = Astro.url.pathname.replace(home, `/${other}/`) } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const branch = import.meta.env.CF_PAGES_BRANCH || 'main';
+const siteTitle = `${title} · deepnest-next`;
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{siteTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang={lang} href={canonical} />
+    {alternate && <link rel="alternate" hreflang={other} href={new URL(alternate, Astro.site)} />}
+    {Astro.url.pathname === home && <link rel="alternate" hreflang="x-default" href={Astro.site} />}
+    {feedEnabled && <link rel="alternate" href={home + 'feed/feed.xml'} type="application/atom+xml" title="deepnest-next Blog" />}
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:title" content={siteTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL('/img/laser-cutting.webp', Astro.site)} />
+    <script is:inline>
+      const root = document.documentElement;
+      root.classList.add('js');
+      let savedTheme;
+      try { sessionStorage.setItem('locale', root.lang); } catch {}
+      try { savedTheme = localStorage.getItem('darkMode'); } catch {}
+      if (savedTheme === 'dark' || savedTheme === 'light') {
+        root.dataset.theme = savedTheme;
+        root.dataset.themeOverride = '';
+      } else {
+        root.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+    </script>
+    <script is:inline>
+      if (/^(www\.)?deepnest\.(net|org|it|app)$/.test(location.hostname)) {
+        const consent = document.createElement('script');
+        consent.src = 'https://cdn.cookiehub.eu/c2/7bf24f81.js';
+        consent.onload = () => window.cookiehub?.load({});
+        document.head.append(consent);
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#skip">{t.skip}</a>
+    <Header lang={lang} alternate={alternate ?? `/${other}/`} />
+    <main id="skip" tabindex="-1">
+      <slot />
+    </main>
+    <footer>
+      <div class="container">
+        <div class="top">
+          <Brand lang={lang} />
+          <nav aria-label={lang === 'de' ? 'Weitere Links' : 'More links'}>
+            <a href={home + '#goto-download'}>{t.download}</a>
+            <a href={home + 'blog/'}>Blog</a>
+            {docsEnabled && <a href={home + 'docs/'}>{t.docs}</a>}
+            <a href={home + routes[lang].sponsors + '/'}>{t.sponsors}</a>
+            <a href={github + '/issues'}>{t.support}</a>
+          </nav>
+          <div class="social">
+            <a href="https://github.com/deepnest-next" aria-label="GitHub" title="GitHub"><Icon name="github" size={22} /></a>
+            <a href={discord} aria-label="Discord" title="Discord"><Icon name="discord" size={23} /></a>
+            <a href="mailto:stuff@deepnest.net" aria-label={t.contact} title={t.contact}><Icon name="mail" size={22} /></a>
+          </div>
+        </div>
+        <div class="bottom">
+          <span>© 2024–{new Date().getFullYear()} deepnest-next</span>
+          <div>
+            {source && <a href={`https://github.com/deepnest-next/deepnest.net/edit/${branch}/${source}`}>{t.edit}</a>}
+            {alternate && <a lang={other} hreflang={other} href={alternate}>{labels[other].language}</a>}
+            <a href={home + routes[lang].imprint + '/'}>{t.imprint}</a>
+            <a href={home + routes[lang].privacy + '/'}>{t.privacy}</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
+<style>
+  footer { border-top: 1px solid var(--line); }
+  footer :is(.top,.bottom,.bottom div,nav,.social) { display: flex; flex-wrap: wrap; gap: .85rem 1.65rem; align-items: center; }
+  .top, .bottom { justify-content: space-between; }
+  .top { padding-block: 2.5rem; color: var(--copy); font-weight: 580; }
+  footer .social { gap: 1.1rem; }
+  .bottom { padding-block: 1.4rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; }
+  a:hover { color: var(--accent); }
+  @media (max-width: 860px) {
+    footer nav { order: 2; width: 100%; margin-top: .75rem; }
+    footer :is(nav,.bottom div) { column-gap: 1rem; }
+  }
+</style>

@@ -1,0 +1,99 @@
+---
+import { render } from 'astro:content';
+import Page from '../../../layouts/Page.astro';
+import Icon from '../../../components/Icon.astro';
+import ArticleList from '../../../components/ArticleList.astro';
+import { articlePath, guides, posts, type Article } from '../../../lib/articles';
+import { docsEnabled, formattedDate, languages, type Lang } from '../../../lib/site';
+
+export async function getStaticPaths() {
+  const paths = [];
+  for (const lang of languages) {
+    for (const section of ['blog', 'docs'] as const) {
+      if (section === 'docs' && !docsEnabled) continue;
+      const entries = section === 'blog' ? await posts(lang) : await guides(lang);
+      for (const entry of [undefined, ...entries]) {
+        const slug = entry?.id.split('/')[1];
+        paths.push({ params: { lang, section, slug }, props: { lang, section, entries, entry } });
+      }
+    }
+  }
+  return paths;
+}
+
+interface Props {
+  lang: Lang;
+  section: 'blog' | 'docs';
+  entries: Article[];
+  entry?: Article;
+}
+
+const { lang, section, entries, entry } = Astro.props;
+const de = lang === 'de';
+const blog = section === 'blog';
+const title = blog ? 'Blog' : de ? 'Dokumentation' : 'Documentation';
+const description = blog
+  ? de ? 'Tipps aus der Werkstatt, neue Versionen und Downloads für deepnest-next.'
+       : 'Workshop tips, releases and downloads for deepnest-next.'
+  : de ? 'Von der ersten Zeichnung bis zum fertigen Schnittplan mit deepnest-next.'
+       : 'Go from your first drawing to a finished cutting layout with deepnest-next.';
+const other = de ? 'en' : 'de';
+const translations = entry && (blog ? await posts(other) : await guides(other));
+const translated = translations?.find(item => item.id === other + '/' + Astro.params.slug);
+const alternate = entry ? translated ? articlePath(translated) : null : `/${other}/${section}/`;
+const index = `/${lang}/${section}/`;
+const { Content, headings } = entry ? await render(entry) : { Content: null, headings: [] };
+const sections = headings.filter(heading => heading.depth === 2);
+const siblings = entries.filter(item => item.id !== entry?.id);
+---
+<Page lang={lang} title={entry?.data.title ?? title} description={entry?.data.description ?? description}
+  alternate={alternate} source={entry && `src/content/${section}/${entry.id}.md`}>
+  {entry && Content ? (
+    <div class="container section reading">
+      <article>
+        <a class="text-link back" href={index}><Icon name="arrow" size={18} /> {title}</a>
+        <h1>{entry.data.title}</h1>
+        {entry.collection === 'blog' && (
+          <p class="meta">{entry.data.category} · <time datetime={entry.data.date.toISOString()}>{formattedDate(entry.data.date, lang)}</time></p>
+        )}
+        <div class="prose"><Content /></div>
+      </article>
+      <aside>
+        {sections.length > 0 && (
+          <nav aria-labelledby="topics">
+            <h2 id="topics">{de ? 'Auf dieser Seite' : 'On this page'}</h2>
+            {sections.map(heading => <a href={'#' + heading.slug}>{heading.text}</a>)}
+          </nav>
+        )}
+        {siblings.length > 0 && (
+          <nav aria-labelledby="related">
+            <h2 id="related">{blog ? de ? 'Weitere Beiträge' : 'More posts' : de ? 'Weitere Anleitungen' : 'More guides'}</h2>
+            {siblings.slice(0, 3).map(item => <a href={articlePath(item)}>{item.data.title}</a>)}
+          </nav>
+        )}
+      </aside>
+    </div>
+  ) : (
+    <ArticleList {lang} {title} {description} {entries} {blog} />
+  )}
+</Page>
+
+<style>
+  .reading { max-width: 1110px; display: grid; grid-template-columns: minmax(0, 1fr) 16rem; gap: clamp(2.5rem, 7vw, 7rem); }
+  .back { margin-bottom: 1.55rem; }
+  .back :global(svg) { transform: rotate(180deg); }
+  h1 { font-size: clamp(2.35rem, 4vw, 3.65rem); overflow-wrap: anywhere; }
+  .meta { margin-top: 1.3rem; color: var(--muted); font-weight: 560; }
+  .prose { margin-top: 2rem; border-top: 1px solid var(--line); padding-top: 2rem; }
+  aside { align-self: start; position: sticky; top: calc(var(--nav-height) + 2.5rem); }
+  nav + nav { margin-top: 1.8rem; border-top: 1px solid var(--line); padding-top: 1.8rem; }
+  h2 { font-size: 1.1rem; margin-bottom: .75rem; letter-spacing: -.02em; }
+  nav a { display: block; color: var(--copy); font-size: .95rem; padding-block: .4rem; }
+  nav a:hover { color: var(--accent); }
+  @media (max-width: 900px) {
+    .reading { display: block; max-width: 700px; }
+    aside { position: static; border-top: 1px solid var(--line); margin-top: 2rem; padding-top: 2rem; }
+    nav:has(#topics) { display: none; }
+    nav + nav { padding-top: 0; border-top: 0; margin-top: 0; }
+  }
+</style>

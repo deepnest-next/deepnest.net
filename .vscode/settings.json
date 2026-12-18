@@ -4,10 +4,10 @@
 	"[markdown]": {},
 	"emmet.includeLanguages": {
 		"md": "html",
-		"nunjucks": "html"
+		"astro": "html"
 	},
 	"emmet.syntaxProfiles": {
 		"md": "html",
-		"nunjucks": "html"
+		"astro": "html"
 	}
 }

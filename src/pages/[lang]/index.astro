@@ -1,0 +1,114 @@
+---
+import Page from '../../layouts/Page.astro';
+import Icon from '../../components/Icon.astro';
+import Features from '../../components/Features.astro';
+import Gallery from '../../components/Gallery.astro';
+import Downloads from '../../components/Downloads.astro';
+import { getRelease } from '../../lib/release';
+import { github, localePaths, type Lang } from '../../lib/site';
+
+export const getStaticPaths = localePaths;
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const release = await getRelease();
+const de = lang === 'de';
+const title = de ? 'Open-Source-Software für 2D-Nesting' : 'Open-source 2D nesting software';
+---
+<Page lang={lang} title={title} source="src/pages/[lang]/index.astro">
+  <section class="hero" aria-labelledby="deepnest-next-2d-nesting-and-bin-packaging-software">
+    <img class="hero-image" src="/img/laser-cutting.webp" width="1942" height="809" alt="" fetchpriority="high" />
+    <div class="container">
+      <a class="release" id={`deepnest-next-${release.tag_name.replaceAll('.', '-')}-stable`} href={release.html_url}>
+        <span class="dot"></span>
+        {release.tag_name}
+        <span class="release-label">{de ? 'Stabile Version' : 'Stable release'}</span>
+        <Icon name="external" size={15} />
+      </a>
+      <h1 id="deepnest-next-2d-nesting-and-bin-packaging-software">
+        {de ? 'Besser schachteln.' : 'Smarter nesting.'}
+        <span>{de ? 'Weniger Verschnitt.' : 'Less waste.'}</span>
+      </h1>
+      <p id={de ? 'fuer-plotter-laser-and-plasma-schneidemaschienen-sowie-andere-cnc-maschinen' : 'for-plotters-laser-and-plasma-cutters-and-other-cnc-machines'}>{de
+        ? 'Mit deepnest-next platzierst du deine Teile automatisch und platzsparend auf einer Platte. Kostenlos und Open Source für Laser, Plasma, Plotter und CNC.'
+        : 'Free, open-source 2D nesting software that fits more parts on every sheet. Built for laser cutters, plasma cutters, plotters and CNC machines.'}</p>
+      <div class="actions">
+        <a class="button primary" href="#goto-download">
+          <Icon name="download" size={21} />
+          {de ? 'Kostenlos laden' : 'Download free'}
+        </a>
+        <a class="button repository" href={github}>
+          <Icon name="github" size={21} />
+          {de ? 'Auf GitHub' : 'View on GitHub'}
+        </a>
+      </div>
+      <div class="systems">
+        {(['Windows', 'macOS', 'Linux'] as const).map(os => (
+          <span><Icon name={os} size={os === 'Linux' ? 21 : 16} />{os}</span>
+        ))}
+      </div>
+    </div>
+  </section>
+  <Features lang={lang} />
+  <Gallery lang={lang} />
+  <Downloads lang={lang} release={release} />
+</Page>
+
+<style>
+  .hero {
+    position: relative; isolation: isolate; overflow: hidden; background: #011024; color: white;
+    padding-block: clamp(4.5rem, 6vw, 6.85rem) clamp(4.75rem, 6.4vw, 7.3rem);
+  }
+  .hero-image, .hero::after { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+  .hero-image { object-fit: cover; object-position: 64% 52%; }
+  .hero::after {
+    content: ''; background: linear-gradient(90deg, #020f20ed 0%, #020f20d6 26%, #020f2055 50%, transparent 70%);
+  }
+  .release {
+    font-size: .85rem; font-weight: 650; display: inline-flex; align-items: center; gap: .65rem;
+    padding: .35rem .8rem; border: 1px solid #a7d6ff40; border-radius: 2rem;
+    background: #192f4b77; color: #e7f0fb; line-height: 1.5;
+  }
+  .release:hover { border-color: var(--bright); }
+  .release-label { color: #c1d0e3; font-weight: 500; border-left: 1px solid #496178; padding-left: .65rem; line-height: 1; }
+  .dot { width: .47rem; height: .47rem; border-radius: 50%; background: #49e4a0; box-shadow: 0 0 0 3px #49e4a01a; }
+  h1 { font-size: clamp(3.75rem, 5.85vw, 5.7rem); margin-block: 1.5rem; line-height: 1.035; font-weight: 740; letter-spacing: -.05em; }
+  h1:lang(de) { font-size: clamp(3.35rem, 4.9vw, 4.85rem); }
+  h1 span { display: block; color: var(--bright); }
+  p { color: #c2d0e0; line-height: 1.57; font-size: clamp(1.05rem, 1.34vw, 1.23rem); max-width: min(45%, 31.7rem); text-wrap: pretty; }
+  .actions { margin-top: 2rem; }
+  .button { min-height: 54px; padding-inline: 1.5rem; font-size: 1.02rem; }
+  .primary { color: #01182d; background: var(--bright); }
+  .primary:hover { background: #75dcff; }
+  .repository { color: #fff; border-color: #8ca4bc88; background: #0c1a2e77; }
+  .repository:hover { background: #253953; border-color: #b7c8db; }
+  .systems, .systems span { display: flex; align-items: center; }
+  .systems { margin-top: 1.4rem; gap: 1.45rem; color: #c4d2e0; font-size: .91rem; font-weight: 500; }
+  .systems span { gap: .48rem; }
+  @media (max-width: 1050px) {
+    .hero-image { object-position: 65% center; }
+    .hero::after { background: linear-gradient(90deg, #020f20 0%, #020f20da 43%, transparent 82%); }
+    p { max-width: 54%; }
+  }
+  @media (max-width: 870px) {
+    .hero { padding-block: 3.25rem clamp(14.5rem, 53vw, 21rem); }
+    .hero-image { height: 62%; inset: auto 0 0; object-position: 86% 54%; }
+    .hero::after { background: linear-gradient(#011024 0% 40%, #011024f7 50%, transparent 84%); }
+    h1 { font-size: clamp(2rem, 10.5vw, 4.1rem); }
+    h1:lang(de) { font-size: clamp(1.75rem, 8.8vw, 3.6rem); }
+    h1, h1:lang(de) { margin-block: 1.2rem; }
+    p { max-width: 31rem; }
+    .actions { margin-top: 1.55rem; }
+  }
+  @media (max-width: 480px) {
+    .hero { padding-top: 2.4rem; }
+    .systems { margin-top: 1.1rem; font-size: .83rem; gap: 1rem; }
+    .button { font-size: .9rem; min-height: 48px; padding-inline: .75rem; gap: .5rem; }
+    .actions { gap: .65rem; }
+    .button :global(svg) { width: 18px; }
+    p { font-size: 1rem; }
+  }
+  @media (max-width: 375px) {
+    .button { font-size: .82rem; padding-inline: .43rem; gap: .33rem; }
+    .actions { gap: .45rem; }
+  }
+</style>

@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import { existsSync, globSync, readFileSync } from 'node:fs';
+import settings from '../config.page.json' with { type: 'json' };
+
+if (existsSync('.env')) process.loadEnvFile();
+const docs = (process.env.ENABLE_DOCS ?? String(settings.enableDocs)) === 'true';
+const read = file => readFileSync('_site/' + file, 'utf8');
+const sitemap = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => new URL(m[1]).pathname);
+const pages = globSync('**/index.html', { cwd: '_site' }).map(file => '/' + file.slice(0, -10));
+assert.deepEqual(sitemap.sort(), pages.sort(), 'Sitemap must match the published pages');
+assert.ok(existsSync('_site/404.html'));
+const { meta } = JSON.parse(read('app_notifications.json'));
+
+for (const lang of ['en', 'de']) {
+  const home = read(lang + '/index.html');
+  assert.ok(home.includes('id="goto-download"') && home.includes('id="download-options"'));
+  assert.ok(home.includes(`/releases/download/v${meta.version}/`) || home.includes(`/releases/download/${meta.version}/`));
+  assert.ok(existsSync(`_site/${lang}/404.html`));
+  assert.ok(sitemap.includes(`/${lang}/blog/`));
+  assert.equal(sitemap.includes(`/${lang}/docs/`), docs);
+  assert.equal(home.includes(`href="/${lang}/docs/"`), docs);
+  assert.equal(existsSync(`_site/${lang}/feed/feed.xml`), settings.enableFeed);
+  if (settings.enableFeed) {
+    const feed = read(`${lang}/feed/feed.xml`);
+    for (const path of sitemap.filter(path => path.startsWith(`/${lang}/blog/`) && path !== `/${lang}/blog/`)) {
+      assert.ok(feed.includes(path), `Missing post in feed: ${path}`);
+    }
+  }
+}
+
+for (const path of pages) {
+  const html = read(path.slice(1) + 'index.html');
+  if (!docs) assert.ok(!html.includes('/docs/'), `Unexpected docs link on ${path}`);
+  for (const [, href] of html.matchAll(/(?:href|src)="((?:\/|#)[^"]*)"/g)) {
+    const { pathname, hash } = new URL(href, 'https://test.local' + path);
+    const file = pathname.slice(1) + (pathname.endsWith('/') ? 'index.html' : '');
+    assert.ok(existsSync('_site/' + file), `Missing ${href} on ${path}`);
+    if (hash) assert.ok(read(file).includes(`id="${decodeURIComponent(hash.slice(1))}"`), `Missing target ${href} on ${path}`);
+  }
+}
+console.log(`Verified ${pages.length} pages, internal links, feeds and downloads (docs ${docs ? 'on' : 'off'}).`);

@@ -1,9 +1,6 @@
 {
-    "defaultLanguage": "en",
-    "languages": [
-        "de",
-        "en"
-    ],
-    "defaultPage": "home",
-    "enableFeed": false
+  "defaultLanguage": "en",
+  "languages": ["en", "de"],
+  "enableFeed": true,
+  "enableDocs": true
 }

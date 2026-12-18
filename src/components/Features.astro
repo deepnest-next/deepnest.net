@@ -1,0 +1,57 @@
+---
+import type { Lang } from '../lib/site';
+
+interface Props { lang: Lang }
+const de = Astro.props.lang === 'de';
+const features = de ? [
+  ['optimale-materialnutzung', 'Automatisch verschachteln', 'Die Software dreht und verschiebt Teile, bis möglichst viele auf eine Platte passen. Auch Aussparungen werden genutzt.'],
+  ['zeit-und-kostensparend', 'Gemeinsame Schnittlinien', 'Liegen zwei Kanten aufeinander, kann der Laser sie in einem Durchgang schneiden. Das spart Zeit und reduziert den Wärmeeintrag.'],
+  ['vielseitige-formate', 'SVG und DXF', 'Importiere deine Zeichnungen, lege Stückzahlen fest und exportiere die Anordnung für deine Schneidesoftware.'],
+] : [
+  ['optimal-material-utilization', 'Automatic nesting', 'Fit more parts on each sheet by rotating shapes and placing smaller pieces inside larger cutouts.'],
+  ['saves-time-and-money', 'Common-line cutting', 'Merge shared edges into a single cut to save machine time and reduce heat buildup.'],
+  ['versatile-formats', 'SVG & DXF support', 'Import drawings, set quantities and export a nested layout for your cutting software.'],
+];
+---
+<section id="features" class="container" aria-label={de ? 'Funktionen' : 'Features'}>
+  {features.map(([id, title, copy], i) => (
+    <div class="feature">
+      <svg width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="currentColor"
+        stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" aria-hidden="true">
+        {i === 0 && <>
+          <rect x="3" y="3" width="38" height="38" rx="4" />
+          <path d="M9 10h10v15h15v9H9z" fill="var(--tint)" />
+          <circle cx="30" cy="14" r="6" fill="var(--tint)" />
+        </>}
+        {i === 1 && <>
+          <path d="M17 7H6a2 2 0 0 0-2 2v26a2 2 0 0 0 2 2h11m10 0h11a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2H27" />
+          <path d="M22 4v36" stroke-dasharray="4 4" />
+          <path d="M9 22h7l-4-4m4 4-4 4m23-4h-7l4-4m-4 4 4 4" />
+        </>}
+        {i === 2 && <>
+          <path d="M8 3h18l10 10v25a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Z" />
+          <path d="M25 3v11h11M13 29v-8h14M13 29c7 0 12-3 14-8" />
+          <path d="M11 27h5v5h-5zM24 19h5v5h-5z" fill="var(--bg)" />
+        </>}
+      </svg>
+      <h2 id={id}>{title}</h2>
+      <p>{copy}</p>
+    </div>
+  ))}
+</section>
+<style>
+  section { display: grid; grid-template-columns: repeat(3, 1fr); padding-block: clamp(3rem, 4.6vw, 4.8rem); }
+  .feature { --gap: clamp(1.5rem, 3.75vw, 4rem); padding-inline: var(--gap); border-left: 1px solid var(--line); }
+  .feature:first-child { padding-left: 0; border: 0; }
+  .feature:last-child { padding-right: 0; }
+  svg { color: var(--accent); margin-bottom: 1.2rem; }
+  h2 { font-size: clamp(1.2rem, 1.65vw, 1.5rem); letter-spacing: -.03em; margin-bottom: .65rem; }
+  p { max-width: 37ch; text-wrap: pretty; }
+  @media (max-width: 780px) {
+    section { grid-template-columns: 1fr; gap: 1.8rem; }
+    .feature { display: grid; grid-template-columns: 36px 1fr; gap: .55rem 1rem; border: 0; padding: 0; }
+    svg { grid-row: span 2; height: 36px; }
+    h2 { margin: .25rem 0 0; }
+    p { max-width: none; font-size: .95rem; }
+  }
+</style>
