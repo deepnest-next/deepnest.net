@@ -5,7 +5,7 @@ import Features from '../../components/Features.astro';
 import Gallery from '../../components/Gallery.astro';
 import Downloads from '../../components/Downloads.astro';
 import { getReleases } from '../../lib/release';
-import { github, localePaths, type Lang } from '../../lib/site';
+import { github, localePaths, routes, type Lang } from '../../lib/site';
 
 export const getStaticPaths = localePaths;
 interface Props { lang: Lang }
@@ -45,6 +45,9 @@ const title = de ? 'Open-Source-Software für 2D-Nesting' : 'Open-source 2D nest
         {(['Windows', 'macOS', 'Linux'] as const).map(os => (
           <span><Icon name={os} size={os === 'Linux' ? 21 : 16} />{os}</span>
         ))}
+        <a class="text-link donate" href={`/${lang}/${routes[lang].sponsors}/`}>
+          <Icon name="heart" size={17} />{de ? 'Spenden' : 'Donate'}
+        </a>
       </div>
     </div>
   </section>
@@ -82,8 +85,9 @@ const title = de ? 'Open-Source-Software für 2D-Nesting' : 'Open-source 2D nest
   .repository { color: #fff; border-color: #8ca4bc88; background: #0c1a2e77; }
   .repository:hover { background: #253953; border-color: #b7c8db; }
   .systems, .systems span { display: flex; align-items: center; }
-  .systems { margin-top: 1.4rem; gap: 1.45rem; color: #c4d2e0; font-size: .91rem; font-weight: 500; }
+  .systems { margin-top: 1.4rem; flex-wrap: wrap; gap: .5rem 1.45rem; color: #c4d2e0; font-size: .91rem; font-weight: 500; }
   .systems span { gap: .48rem; }
+  .donate { min-height: 28px; color: var(--bright); padding-left: 1.35rem; border-left: 1px solid #8ca4bc88; }
   @media (max-width: 1050px) {
     .hero-image { object-position: 65% center; }
     .hero::after { background: linear-gradient(90deg, #020f20 0%, #020f20da 43%, transparent 82%); }
@@ -101,7 +105,9 @@ const title = de ? 'Open-Source-Software für 2D-Nesting' : 'Open-source 2D nest
   }
   @media (max-width: 480px) {
     .hero { padding-top: 2.4rem; }
-    .systems { margin-top: 1.1rem; font-size: .83rem; gap: 1rem; }
+    .systems { margin-top: 1.1rem; font-size: .83rem; gap: .75rem; }
+    .systems span, .donate { gap: .3rem; }
+    .donate { padding-left: .75rem; }
     .button { font-size: .9rem; min-height: 48px; padding-inline: .75rem; gap: .5rem; }
     .actions { gap: .65rem; }
     .button :global(svg) { width: 18px; }
@@ -110,5 +116,8 @@ const title = de ? 'Open-Source-Software für 2D-Nesting' : 'Open-source 2D nest
   @media (max-width: 375px) {
     .button { font-size: .82rem; padding-inline: .43rem; gap: .33rem; }
     .actions { gap: .45rem; }
+  }
+  @media (max-width: 374px) {
+    .systems span :global(svg) { display: none; }
   }
 </style>
