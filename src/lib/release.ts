@@ -64,6 +64,11 @@ export function pickRelease(json: unknown): Release {
 }
 
 async function fetchRelease(): Promise<Release> {
+  // Keep this review build on the 16 public assets verified against the live website.
+  if (process.env.CF_PAGES_BRANCH === 'preview/astro-docs') {
+    const snapshot = await import('./public-release.json', { with: { type: 'json' } });
+    return pickRelease([snapshot.default]);
+  }
   const token = process.env.GITHUB_TOKEN;
   const res = await fetch(API, {
     headers: {

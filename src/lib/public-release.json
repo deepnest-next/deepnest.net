@@ -1,0 +1,105 @@
+{
+  "tag_name": "v1.5.6",
+  "html_url": "https://github.com/deepnest-next/deepnest/releases/tag/v1.5.6",
+  "published_at": "2025-05-19T13:43:38Z",
+  "assets": [
+    {
+      "name": "deepnest-v1.5.6-darwin-arm64.zip",
+      "size": 304703221,
+      "download_count": 2874,
+      "browser_download_url": "https://github.com/deepnest-next/deepnest/releases/download/v1.5.6/deepnest-v1.5.6-darwin-arm64.zip"
+    },
+    {
+      "name": "deepnest-v1.5.6-darwin-x64.zip",
+      "size": 319921922,
+      "download_count": 2326,
+      "browser_download_url": "https://github.com/deepnest-next/deepnest/releases/download/v1.5.6/deepnest-v1.5.6-darwin-x64.zip"
+    },
+    {
+      "name": "deepnest-v1.5.6-linux-arm64.zip",
+      "size": 121364928,
+      "download_count": 242,
+      "browser_download_url": "https://github.com/deepnest-next/deepnest/releases/download/v1.5.6/deepnest-v1.5.6-linux-arm64.zip"
+    },
+    {
+      "name": "deepnest-v1.5.6-linux-x64.zip",
+      "size": 116492365,
+      "download_count": 1360,
+      "browser_download_url": "https://github.com/deepnest-next/deepnest/releases/download/v1.5.6/deepnest-v1.5.6-linux-x64.zip"
+    },
+    {
+      "name": "deepnest-v1.5.6-mac-arm64.dmg",
+      "size": 97653602,
+      "download_count": 889,
+      "browser_download_url": "https://github.com/deepnest-next/deepnest/releases/download/v1.5.6/deepnest-v1.5.6-mac-arm64.dmg"
+    },
+    {
+      "name": "deepnest-v1.5.6-mac-arm64.dmg.blockmap",
+      "size": 103727,
+      "download_count": 101,
+      "browser_download_url": "https://github.com/deepnest-next/deepnest/releases/download/v1.5.6/deepnest-v1.5.6-mac-arm64.dmg.blockmap"
+    },
+    {
+      "name": "deepnest-v1.5.6-mac-arm64.pkg",
+      "size": 96711440,
+      "download_count": 189,
+      "browser_download_url": "https://github.com/deepnest-next/deepnest/releases/download/v1.5.6/deepnest-v1.5.6-mac-arm64.pkg"
+    },
+    {
+      "name": "deepnest-v1.5.6-mac-arm64.zip",
+      "size": 93591710,
+      "download_count": 200,
+      "browser_download_url": "https://github.com/deepnest-next/deepnest/releases/download/v1.5.6/deepnest-v1.5.6-mac-arm64.zip"
+    },
+    {
+      "name": "deepnest-v1.5.6-mac-arm64.zip.blockmap",
+      "size": 97522,
+      "download_count": 98,
+      "browser_download_url": "https://github.com/deepnest-next/deepnest/releases/download/v1.5.6/deepnest-v1.5.6-mac-arm64.zip.blockmap"
+    },
+    {
+      "name": "deepnest-v1.5.6-mac-x64.dmg",
+      "size": 104188142,
+      "download_count": 261,
+      "browser_download_url": "https://github.com/deepnest-next/deepnest/releases/download/v1.5.6/deepnest-v1.5.6-mac-x64.dmg"
+    },
+    {
+      "name": "deepnest-v1.5.6-mac-x64.dmg.blockmap",
+      "size": 110599,
+      "download_count": 67,
+      "browser_download_url": "https://github.com/deepnest-next/deepnest/releases/download/v1.5.6/deepnest-v1.5.6-mac-x64.dmg.blockmap"
+    },
+    {
+      "name": "deepnest-v1.5.6-mac-x64.pkg",
+      "size": 103375882,
+      "download_count": 131,
+      "browser_download_url": "https://github.com/deepnest-next/deepnest/releases/download/v1.5.6/deepnest-v1.5.6-mac-x64.pkg"
+    },
+    {
+      "name": "deepnest-v1.5.6-mac-x64.zip",
+      "size": 100140475,
+      "download_count": 107,
+      "browser_download_url": "https://github.com/deepnest-next/deepnest/releases/download/v1.5.6/deepnest-v1.5.6-mac-x64.zip"
+    },
+    {
+      "name": "deepnest-v1.5.6-mac-x64.zip.blockmap",
+      "size": 103589,
+      "download_count": 109,
+      "browser_download_url": "https://github.com/deepnest-next/deepnest/releases/download/v1.5.6/deepnest-v1.5.6-mac-x64.zip.blockmap"
+    },
+    {
+      "name": "deepnest-v1.5.6-win32-x64.zip",
+      "size": 124436879,
+      "download_count": 11555,
+      "browser_download_url": "https://github.com/deepnest-next/deepnest/releases/download/v1.5.6/deepnest-v1.5.6-win32-x64.zip"
+    },
+    {
+      "name": "deepnest-v1.5.6-win32-x64_signed.zip",
+      "size": 122017540,
+      "download_count": 5416,
+      "browser_download_url": "https://github.com/deepnest-next/deepnest/releases/download/v1.5.6/deepnest-v1.5.6-win32-x64_signed.zip"
+    }
+  ],
+  "draft": false,
+  "prerelease": false
+}
