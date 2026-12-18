@@ -4,26 +4,39 @@ import type { Release } from '../lib/release';
 import { discord, docsEnabled, github, labels, type Lang } from '../lib/site';
 import Icon from './Icon.astro';
 
-interface Props { lang: Lang; release: Release }
-const { lang, release } = Astro.props;
+interface Props { lang: Lang; release: Release; beta?: Release }
+const { lang, release, beta } = Astro.props;
 const de = lang === 'de';
 const t = labels[lang];
 function priority(name: string) {
   if (/\.blockmap$/i.test(name)) return 3;
   if (/-darwin-/i.test(name)) return 2;
-  return /(_signed\.zip|\.dmg|\.pkg)$/i.test(name) ? 0 : 1;
+  return /(_signed\.zip|\.dmg|\.pkg|\.deb|\.rpm)$/i.test(name) ? 0 : 1;
 }
-const assets = release.assets.map(asset => ({ ...asset, ...classifyAsset(asset.name) }))
-  .sort((a, b) => a.platform.localeCompare(b.platform) || priority(a.name) - priority(b.name));
-const systems = (['Windows', 'macOS', 'Linux'] as const).filter(os => assets.some(a => a.platform === os));
+function prepareAssets(rel: Release) {
+  return rel.assets
+    .map(asset => ({ ...asset, ...classifyAsset(asset.name) }))
+    .sort((a, b) => a.platform.localeCompare(b.platform) || priority(a.name) - priority(b.name));
+}
+const channels = [
+  { id: 'stable' as const, release, assets: prepareAssets(release) },
+  ...(beta?.assets.length ? [{ id: 'beta' as const, release: beta, assets: prepareAssets(beta) }] : []),
+];
+const hasBeta = channels.length > 1;
+const systems = (['Windows', 'macOS', 'Linux'] as const).filter(os =>
+  channels.some(ch => ch.assets.some(a => a.platform === os))
+);
 const requirements = de
   ? ['Windows 10+, macOS 10.14+ oder modernes Linux', 'Quad-Core-Prozessor oder besser', 'Mindestens 4 GB RAM', '500 MB freier Speicherplatz']
   : ['Windows 10+, macOS 10.14+ or modern Linux', 'Quad-core processor or better', '4 GB of RAM or more', '500 MB of free disk space'];
+const fileCount = (n: number) => (de ? `${n} ${n === 1 ? 'Datei' : 'Dateien'}` : `${n} ${n === 1 ? 'file' : 'files'}`);
 ---
 <section class="container section" id="goto-download">
   <div class="section-title">
     <div>
-      <p class="eyebrow">{de ? 'Stabile Version' : 'Stable release'} · {release.tag_name}</p>
+      <p class="eyebrow">
+        {hasBeta ? (de ? 'Versionen' : 'Releases') : `${de ? 'Stabile Version' : 'Stable release'} · ${release.tag_name}`}
+      </p>
       <h2>{de ? 'deepnest-next herunterladen' : 'Download deepnest-next'}</h2>
     </div>
     <a class="text-link" href={github + '/releases'}>
@@ -31,6 +44,28 @@ const requirements = de
     </a>
   </div>
   <div id="download-options">
+    {hasBeta && (
+      <div class="channels" role="tablist" aria-label={de ? 'Veröffentlichungskanal' : 'Release channel'} hidden>
+        {channels.map(ch => {
+          const stable = ch.id === 'stable';
+          return (
+            <button
+              type="button" role="tab" class="channel-tab" id={`tab-${ch.id}`}
+              data-switch={ch.id} aria-selected={stable ? 'true' : 'false'}
+              aria-controls={`panel-${ch.id}`} tabindex={stable ? 0 : -1}
+            >
+              <span class="channel-top">
+                <span class="channel-version">{ch.release.tag_name}</span>
+                <span class={`badge ${ch.id}`}>{stable ? (de ? 'Empfohlen' : 'Recommended') : 'Beta'}</span>
+              </span>
+              <span class="channel-meta">
+                {stable ? (de ? 'Stabile Version' : 'Stable release') : (de ? 'Testversion' : 'Test build')} · {fileCount(ch.assets.length)}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    )}
     <div class="filters" role="group" aria-label={de ? 'Betriebssystem' : 'Operating system'} hidden>
       {systems.map(os => (
         <button type="button" data-os={os} aria-pressed="false">
@@ -39,44 +74,77 @@ const requirements = de
       ))}
       <button type="button" data-os="all" aria-pressed="true">{de ? 'Alle Dateien' : 'All files'}</button>
     </div>
-    <table>
-      <caption class="sr-only">deepnest-next {release.tag_name} Downloads</caption>
-      <thead>
-        <tr>
-          <th scope="col">{de ? 'Datei' : 'File'}</th>
-          <th scope="col">{de ? 'Prozessor' : 'Processor'}</th>
-          <th scope="col">{de ? 'Größe' : 'Size'}</th>
-          <th scope="col">Downloads</th>
-          <th scope="col"><span class="sr-only">{t.download}</span></th>
-        </tr>
-      </thead>
-      <tbody>
-        {assets.map(asset => (
-          <tr data-platform={asset.platform}>
-            <th scope="row">
-              <strong>{asset.name}</strong>
-              <span>
-                {asset.platform !== 'Other' && asset.platform}
-                {asset.format && asset.platform !== 'Other' && ' · '}
-                {asset.format === '.blockmap' ? (de ? 'Update-Metadaten' : 'Update metadata') : asset.format}
-              </span>
-            </th>
-            <td>
-              {asset.platform === 'macOS' && asset.arch === 'ARM64' && 'Apple Silicon · '}
-              {asset.platform === 'macOS' && asset.arch === 'x64/AMD64' && 'Intel · '}
-              {asset.arch || '–'}
-            </td>
-            <td>{formatBytes(asset.size, lang)}</td>
-            <td>{asset.download_count.toLocaleString(lang)}<span class="mobile-label"> Downloads</span></td>
-            <td>
-              <a class="button small" href={asset.browser_download_url} aria-label={`Download ${asset.name}`}>
-                <Icon name="download" size={16} /> {t.download}
+    {channels.map(ch => {
+      const stable = ch.id === 'stable';
+      return (
+        <div class="channel-panel" id={`panel-${ch.id}`} data-panel={ch.id}>
+          {hasBeta && (
+            <div class="channel-heading">
+              <div class="channel-top">
+                <h3>{ch.release.tag_name}</h3>
+                <span class={`badge ${ch.id}`}>{stable ? (de ? 'Empfohlen' : 'Recommended') : 'Beta'}</span>
+              </div>
+              {stable && (
+                <a class="text-link" href={ch.release.html_url}>
+                  {de ? 'Release-Hinweise' : 'Release notes'} <Icon name="external" size={16} />
+                </a>
+              )}
+            </div>
+          )}
+          {!stable && (
+            <div class="beta-notice">
+              <p>
+                <strong>{de ? 'Testversion.' : 'Test build.'}</strong>{' '}
+                {de
+                  ? `Vorschau kommender Änderungen. Nutze ${release.tag_name} für den Alltag.`
+                  : `Preview of upcoming changes. Use ${release.tag_name} for regular work.`}
+              </p>
+              <a class="text-link" href={ch.release.html_url}>
+                {de ? 'Release-Hinweise' : 'Release notes'} <Icon name="external" size={16} />
               </a>
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+            </div>
+          )}
+          <table>
+            <caption class="sr-only">deepnest-next {ch.release.tag_name} Downloads</caption>
+            <thead>
+              <tr>
+                <th scope="col">{de ? 'Datei' : 'File'}</th>
+                <th scope="col">{de ? 'Prozessor' : 'Processor'}</th>
+                <th scope="col">{de ? 'Größe' : 'Size'}</th>
+                <th scope="col">Downloads</th>
+                <th scope="col"><span class="sr-only">{t.download}</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {ch.assets.map(asset => (
+                <tr data-platform={asset.platform} data-channel={ch.id}>
+                  <th scope="row">
+                    <strong>{asset.name}</strong>
+                    <span>
+                      {asset.platform !== 'Other' && asset.platform}
+                      {asset.format && asset.platform !== 'Other' && ' · '}
+                      {asset.format === '.blockmap' ? (de ? 'Update-Metadaten' : 'Update metadata') : asset.format}
+                    </span>
+                  </th>
+                  <td>
+                    {asset.platform === 'macOS' && asset.arch === 'ARM64' && 'Apple Silicon · '}
+                    {asset.platform === 'macOS' && asset.arch === 'x64/AMD64' && 'Intel · '}
+                    {asset.arch || '–'}
+                  </td>
+                  <td>{formatBytes(asset.size, lang)}</td>
+                  <td>{asset.download_count.toLocaleString(lang)}<span class="mobile-label"> Downloads</span></td>
+                  <td>
+                    <a class="button small" href={asset.browser_download_url} aria-label={`Download ${asset.name}`}>
+                      <Icon name="download" size={16} /> {t.download}
+                    </a>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+    })}
   </div>
   <div class="help">
     <div>
@@ -101,39 +169,126 @@ const requirements = de
   </p>
 </section>
 <script>
-  const filters = document.querySelector<HTMLElement>('.filters')!;
-  const buttons = filters.querySelectorAll<HTMLButtonElement>('[data-os]');
-  const rows = document.querySelectorAll<HTMLTableRowElement>('[data-platform]');
-  function filter(os: string) {
-    for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.os === os));
-    for (const row of rows) row.hidden = os !== 'all' && row.dataset.platform !== os;
+  const root = document.getElementById('download-options');
+  if (root) {
+    const channelsBar = root.querySelector<HTMLElement>('.channels');
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-switch]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('[data-panel]')];
+    const filters = root.querySelector<HTMLElement>('.filters');
+    const osButtons = filters ? [...filters.querySelectorAll<HTMLButtonElement>('[data-os]')] : [];
+    const rows = [...root.querySelectorAll<HTMLTableRowElement>('tr[data-channel]')];
+    const hasChannels = tabs.length > 1;
+    let activeChannel = 'stable';
+    let activeOs = 'all';
+
+    const hasPlatform = (channel: string, os: string) =>
+      os === 'all' || rows.some(r => r.dataset.channel === channel && r.dataset.platform === os);
+
+    function apply() {
+      if (!hasPlatform(activeChannel, activeOs)) activeOs = 'all';
+      for (const tab of tabs) {
+        const selected = tab.dataset.switch === activeChannel;
+        tab.setAttribute('aria-selected', String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+      }
+      for (const button of osButtons) {
+        const os = button.dataset.os!;
+        button.disabled = !hasPlatform(activeChannel, os);
+        button.setAttribute('aria-pressed', String(os === activeOs));
+      }
+      for (const panel of panels) panel.hidden = hasChannels && panel.dataset.panel !== activeChannel;
+      for (const row of rows) {
+        const matchChannel = !hasChannels || row.dataset.channel === activeChannel;
+        row.hidden = !(matchChannel && (activeOs === 'all' || row.dataset.platform === activeOs));
+      }
+    }
+
+    if (hasChannels && channelsBar) {
+      root.dataset.enhanced = 'true';
+      channelsBar.hidden = false;
+      for (const panel of panels) {
+        panel.setAttribute('role', 'tabpanel');
+        panel.setAttribute('aria-labelledby', `tab-${panel.dataset.panel}`);
+      }
+      tabs.forEach((tab, i) => {
+        tab.addEventListener('click', () => { activeChannel = tab.dataset.switch!; apply(); });
+        tab.addEventListener('keydown', (e) => {
+          const next = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? (i + 1) % tabs.length
+            : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? (i - 1 + tabs.length) % tabs.length
+            : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : -1;
+          if (next < 0) return;
+          e.preventDefault();
+          activeChannel = tabs[next].dataset.switch!;
+          apply();
+          tabs[next].focus();
+        });
+      });
+    }
+
+    for (const button of osButtons) {
+      button.addEventListener('click', () => { activeOs = button.dataset.os!; apply(); });
+    }
+    const ua = navigator.userAgent;
+    activeOs = /Windows/.test(ua) ? 'Windows' : /Macintosh/.test(ua) ? 'macOS'
+      : /Linux/.test(ua) && !/Android/.test(ua) ? 'Linux' : 'all';
+    apply();
+    if (filters) filters.hidden = false;
   }
-  for (const button of buttons) {
-    button.addEventListener('click', () => filter(button.dataset.os!));
-  }
-  const platform = navigator.userAgent;
-  const os = /Windows/.test(platform) ? 'Windows' : /Macintosh/.test(platform) ? 'macOS'
-    : /Linux/.test(platform) && !/Android/.test(platform) ? 'Linux' : 'all';
-  filter(filters.querySelector(`[data-os="${os}"]`) ? os : 'all');
-  filters.hidden = false;
 </script>
 <style>
-  #goto-download { scroll-margin-top: calc(1.75rem - var(--space)); }
+  #goto-download {
+    scroll-margin-top: calc(1.75rem - var(--space));
+    --accent-strong: #005f94;
+    --beta-ink: #8a4b00;
+    --beta-bg: #fff6e5;
+    --beta-line: #edc784;
+  }
+  :global(:root[data-theme="dark"]) #goto-download {
+    --accent-strong: var(--accent);
+    --beta-ink: #ffd080;
+    --beta-bg: #261d0f;
+    --beta-line: #664a1c;
+  }
   .section-title, .filters, .filters button, li { display: flex; align-items: center; }
   .section-title { justify-content: space-between; gap: .75rem; flex-wrap: wrap; margin-bottom: 2rem; }
-  .filters { border-bottom: 1px solid var(--line); gap: 1.65rem; }
-  .filters button {
-    gap: .5rem; border-bottom: 2px solid transparent; margin-bottom: -1px; min-height: 3.35rem;
-    color: var(--copy); font-weight: 650;
+  .channels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; max-width: 42rem; margin-bottom: 1.5rem; }
+  .channel-tab {
+    display: flex; flex-direction: column; align-items: flex-start; gap: .3rem; text-align: left;
+    padding: .9rem 1.1rem; border-radius: .6rem; border: 1px solid var(--line); background: var(--bg);
+    transition: border-color .18s, background .18s, box-shadow .18s;
   }
-  .filters button:hover, .filters button[aria-pressed=true] { color: var(--accent); border-color: currentColor; }
+  .channel-tab:hover { border-color: var(--accent); background: var(--panel); }
+  .channel-tab[aria-selected="true"] { border-color: var(--accent); background: var(--tint); box-shadow: inset 0 0 0 1px var(--accent); }
+  .channel-top { display: flex; align-items: center; gap: .55rem; flex-wrap: wrap; }
+  .channel-version { font-size: 1.05rem; font-weight: 740; color: var(--ink); letter-spacing: -.02em; }
+  .channel-meta { font-size: .88rem; color: var(--copy); font-weight: 500; }
+  .badge { font-size: .72rem; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; padding: .18rem .52rem; border-radius: 999px; line-height: 1.3; }
+  .badge.stable { background: var(--tint); color: var(--accent-strong); border: 1px solid color-mix(in srgb, var(--accent), transparent 72%); }
+  .channel-tab[aria-selected="true"] .badge.stable { background: var(--bg); }
+  .badge.beta { background: var(--beta-bg); color: var(--beta-ink); border: 1px solid var(--beta-line); }
+  .filters { border-bottom: 1px solid var(--line); gap: 1.65rem; }
+  .filters button { gap: .5rem; border-bottom: 2px solid transparent; margin-bottom: -1px; min-height: 3.35rem; color: var(--copy); font-weight: 650; }
+  .filters button:not(:disabled):hover, .filters button[aria-pressed=true] { color: var(--accent); border-color: currentColor; }
+  .filters button:disabled { opacity: .4; }
+  .channel-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem 1rem; flex-wrap: wrap; padding-bottom: .75rem; border-bottom: 1px solid var(--line); }
+  .channel-panel + .channel-panel .channel-heading { margin-top: 2.25rem; }
+  .channel-heading h3 { margin: 0; font-size: 1.15rem; }
+  #download-options[data-enhanced] .channel-heading { display: none; }
+  .beta-notice {
+    display: flex; align-items: center; justify-content: space-between; gap: .6rem 1.25rem; flex-wrap: wrap;
+    margin-top: 1.15rem; padding: .8rem 1.05rem; border-radius: .6rem; font-size: .92rem;
+    background: var(--beta-bg); border: 1px solid var(--beta-line);
+  }
+  .beta-notice p { color: var(--ink); }
+  .beta-notice strong { color: var(--beta-ink); }
+  .beta-notice .text-link { flex-shrink: 0; font-size: .9rem; color: var(--accent-strong); }
   table { width: 100%; text-align: left; border-collapse: collapse; font-size: .92rem; color: var(--copy); }
   tr { border-bottom: 1px solid var(--line); }
   tbody tr:hover { background: var(--panel); }
   th, td { padding: 1.05rem .75rem; }
   thead th { font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
   tbody th { font-weight: 450; overflow-wrap: anywhere; }
-  strong { display: block; font-size: 1rem; color: var(--ink); }
+  tbody th strong { display: block; font-size: 1rem; color: var(--ink); }
   td:last-child { text-align: right; }
   .mobile-label { display: none; }
   .help { margin-top: 3rem; display: grid; grid-template-columns: repeat(2, 1fr); gap: 3rem; }
@@ -156,6 +311,7 @@ const requirements = de
     .mobile-label { display: inline; }
   }
   @media (max-width: 620px) {
+    .channels { grid-template-columns: 1fr; max-width: none; }
     .filters { gap: .8rem; justify-content: space-between; }
     .filters button { font-size: .86rem; gap: .25rem; }
     .filters button :global(svg) { display: none; }

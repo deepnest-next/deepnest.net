@@ -10,11 +10,27 @@ const pages = globSync('**/index.html', { cwd: '_site' }).map(file => '/' + file
 assert.deepEqual(sitemap.sort(), pages.sort(), 'Sitemap must match the published pages');
 assert.ok(existsSync('_site/404.html'));
 const { meta } = JSON.parse(read('app_notifications.json'));
+assert.match(meta.version, /^\d+\.\d+\.\d+$/, 'The desktop app must receive only the stable version');
+let downloads;
 
 for (const lang of ['en', 'de']) {
   const home = read(lang + '/index.html');
   assert.ok(home.includes('id="goto-download"') && home.includes('id="download-options"'));
-  assert.ok(home.includes(`/releases/download/v${meta.version}/`) || home.includes(`/releases/download/${meta.version}/`));
+  const files = [...home.matchAll(/<tr[^>]*data-channel="(stable|beta)"[^>]*>(.*?)<\/tr>/gs)].map(([, channel, row]) => {
+    const [, version, file] = row.match(/href="https:\/\/github\.com\/deepnest-next\/deepnest\/releases\/download\/v?([^/]+)\/([^"]+)"/) ?? [];
+    assert.ok(file, 'Every asset needs a GitHub download link');
+    if (channel === 'stable') assert.equal(version, meta.version);
+    else assert.match(version, /^\d+\.\d+\.\d+-beta(?:\.\d+)?$/);
+    return { channel, version, file };
+  });
+  assert.ok(files.some(f => f.channel === 'stable'));
+  const betas = new Set(files.filter(f => f.channel === 'beta').map(f => f.version));
+  assert.equal(betas.size, Number(home.includes('id="tab-beta"')));
+  if (downloads) assert.deepEqual(files, downloads, 'Both languages must offer the same downloads');
+  downloads = files;
+  const supporters = read(lang === 'de' ? 'de/sponsoren/index.html' : 'en/sponsoring/index.html');
+  for (const id of ['supporters', 'monthly-pledges', 'one-time-donations']) assert.ok(supporters.includes(`id="${id}"`));
+  assert.doesNotMatch(supporters, /PATREON_|GITHUB_TOKEN|sponsorEntity|will_pay_amount_cents/);
   assert.ok(existsSync(`_site/${lang}/404.html`));
   assert.ok(sitemap.includes(`/${lang}/blog/`));
   assert.equal(sitemap.includes(`/${lang}/docs/`), docs);

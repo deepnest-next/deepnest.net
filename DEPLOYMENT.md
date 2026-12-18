@@ -40,13 +40,41 @@ The last two commands each build the site and check the generated pages, interna
 
 ## Releases and app notifications
 
-The build reads the latest published stable release from [deepnest-next/deepnest](https://github.com/deepnest-next/deepnest/releases) once. Both languages and `/app_notifications.json` use that release. Local and production builds stop if GitHub is unavailable. Invalid release data stops any build.
+Each build reads the [GitHub releases](https://github.com/deepnest-next/deepnest/releases) once for both languages. The downloads section shows the newest stable release and, when available, the newest published prerelease tagged `vX.Y.Z-beta` or `vX.Y.Z-beta.N`. Drafts, alphas and release candidates are excluded. The main download and `/app_notifications.json` stay on stable. GitHub hosts the files. A new release or updated download count requires a rebuild.
 
-On Cloudflare preview branches only, a network, authentication, rate-limit or server error can trigger a warning and load [the reviewed release snapshot](src/lib/preview-release.json). The preview's version and download counts may then be older than GitHub's. Refresh the snapshot from a published, stable release when changing release fixtures. Keep only the public fields that the release validator consumes.
+On Cloudflare preview branches only, a network, authentication, rate-limit or server error can trigger a warning and load reviewed [stable](src/lib/preview-release.json) and [beta](src/lib/preview-beta-release.json) snapshots. Update these together from published releases, keeping only the public fields the validator consumes. Local and production builds stop on GitHub outages. Invalid release data stops any build.
 
 Keep app announcements in `content/notifications/`. Copy an existing entry and give it a unique filename in `YYYY-MM-DD-<id>.md` format. The app ID comes from the filename without the date prefix. Keep existing filenames stable to avoid showing an announcement again.
 
-Set `GITHUB_TOKEN` in a local, ignored `.env` file or the Cloudflare Pages build secrets if the public GitHub API is rate-limited. Only public release data is needed. A 401 usually means the configured token is invalid. The website build does not use Patreon credentials or private sponsor data.
+## Supporters and donations
+
+The English and German pages share one build-time report. Configure access in an ignored local `.env` file or trusted Cloudflare Pages build secrets. Never expose tokens to the browser or untrusted branch builds. Rebuild after a payment, refund or visibility change.
+
+| Variable | What it supplies |
+| --- | --- |
+| `GITHUB_TOKEN` | Optional for public releases. To load [GitHub Sponsors](https://docs.github.com/en/graphql/reference/sponsors), the account must be able to administer `deepnest-next` and read its sponsorships. |
+| `PATREON_TOKEN` or `PATREON_ACCESS_TOKEN` | Creator access token with `campaigns` and `campaigns.members` access for the [Patreon API](https://docs.patreon.com/). |
+| `PATREON_CAMPAIGN_ID` | Numeric campaign ID for deepnest-next. |
+| `PATREON_PUBLIC_NAMES` | Optional JSON object mapping member IDs to approved public aliases, e.g. `{"123":"Example workshop"}`. Without permission, leave the ID out. |
+| `PATREON_ONE_TIME` | Reviewed all-time summary of one-time contributions, independent of the membership API. See below. |
+
+GitHub provides the active recurring total in USD. Historical sponsorships with a one-time tier count toward the separate one-time total. Records without an identifiable tier cannot be classified. Private sponsorships count toward the amounts. Only explicitly public GitHub handles are requested for display.
+
+Patreon monthly pledges use the next payment amount for active, paying members divided by their billing interval in months. Trials, gifts and free memberships are excluded. Annual pledges count as one twelfth each month. These figures are commitments before fees. The page combines matching currencies only when both gross amounts are available.
+
+### Patreon one-time contributions
+
+The membership API does not identify individual shop purchases. Review [Audience → Sales](https://support.patreon.com/hc/en-us/articles/16270370334605-Shop-Insights) privately. Include completed contributions only, exclude refunds, unrelated sales, membership payments and taxes, then sum the amounts before fees in one currency. Replace `PATREON_ONE_TIME` with the full updated summary each time. This illustrative value represents EUR 12.50 as of 30 June.
+
+```dotenv
+PATREON_ONE_TIME='{"currency":"EUR","cents":1250,"date":"2026-06-30","names":["Example workshop"]}'
+```
+
+In the Cloudflare dashboard use the JSON without the outer shell quotes. Include only names approved for publication, or use `"names":[]`. Never upload a raw export or commit any identifiers, email addresses or individual transactions.
+
+### Missing data
+
+If a source is absent or fails, other available figures still render. Unknown amounts are marked as unavailable. Only `yarn dev` and Cloudflare preview branches can use [the dated fallback](src/lib/preview-support.json). Verify its GitHub names against public sponsorships and update the dates when refreshing. The [public Patreon figure](https://members.deepnest.net/) is an [estimate after fees](https://support.patreon.com/hc/en-us/articles/47114923757197-Earnings-Insights). It is labelled separately and never added to gross pledges. No Patreon members or one-time purchases are inferred from that figure.
 
 ## Cloudflare Pages
 

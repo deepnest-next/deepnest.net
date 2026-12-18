@@ -4,13 +4,13 @@ import Icon from '../../components/Icon.astro';
 import Features from '../../components/Features.astro';
 import Gallery from '../../components/Gallery.astro';
 import Downloads from '../../components/Downloads.astro';
-import { getRelease } from '../../lib/release';
+import { getReleases } from '../../lib/release';
 import { github, localePaths, type Lang } from '../../lib/site';
 
 export const getStaticPaths = localePaths;
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const release = await getRelease();
+const { stable: release, beta } = await getReleases();
 const de = lang === 'de';
 const title = de ? 'Open-Source-Software für 2D-Nesting' : 'Open-source 2D nesting software';
 ---
@@ -50,7 +50,7 @@ const title = de ? 'Open-Source-Software für 2D-Nesting' : 'Open-source 2D nest
   </section>
   <Features lang={lang} />
   <Gallery lang={lang} />
-  <Downloads lang={lang} release={release} />
+  <Downloads {lang} {release} {beta} />
 </Page>
 
 <style>

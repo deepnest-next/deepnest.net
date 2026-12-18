@@ -5,7 +5,8 @@ Review the Astro redesign here. These are development builds on Cloudflare Pages
 | What to review | English | Deutsch |
 | --- | --- | --- |
 | Homepage | [Home](https://feat-astro-website.deepnest-net.pages.dev/en/) | [Startseite](https://feat-astro-website.deepnest-net.pages.dev/de/) |
-| Desktop downloads | [Download](https://feat-astro-website.deepnest-net.pages.dev/en/#goto-download) | [Herunterladen](https://feat-astro-website.deepnest-net.pages.dev/de/#goto-download) |
+| Stable and beta downloads | [Choose version](https://feat-astro-website.deepnest-net.pages.dev/en/#goto-download) | [Version wählen](https://feat-astro-website.deepnest-net.pages.dev/de/#goto-download) |
+| Monthly support and one-time donations | [Supporters](https://feat-astro-website.deepnest-net.pages.dev/en/sponsoring/#supporters) | [Spenden](https://feat-astro-website.deepnest-net.pages.dev/de/sponsoren/#supporters) |
 | Blog | [All posts](https://feat-astro-website.deepnest-net.pages.dev/en/blog/) | [Alle Beiträge](https://feat-astro-website.deepnest-net.pages.dev/de/blog/) |
 | Sample article | [Reading a nesting result](https://feat-astro-website.deepnest-net.pages.dev/en/blog/reading-a-nest/) | [Ein Nesting-Ergebnis richtig lesen](https://feat-astro-website.deepnest-net.pages.dev/de/blog/reading-a-nest/) |
 | Documentation enabled | [Guides](https://preview-astro-docs.deepnest-net.pages.dev/en/docs/) | [Anleitungen](https://preview-astro-docs.deepnest-net.pages.dev/de/docs/) |
@@ -18,12 +19,16 @@ Review the Astro redesign here. These are development builds on Cloudflare Pages
 
 Both branch links select a language from your session or browser. The links in the table go directly to the chosen language.
 
+Stable is selected first. Select **Beta** to see its test builds and release notes. The OS filter applies to both versions. All downloads still come from GitHub.
+
+The support cards show each platform’s reporting date. When API access is missing, previews use the reviewed public GitHub names, GitHub totals and the estimated monthly earnings published by Patreon. A missing amount means we have no confirmed figure. See [the data sources](DEPLOYMENT.md#supporters-and-donations) for how to update them.
+
 The branch addresses follow successful deployments. If a newer build changes, compare it with these verified builds from 18 December 2026.
 
 - [Feature preview without docs, `fa393f5`](https://36584a0d.deepnest-net.pages.dev/en/)
 - [First docs preview, `777e52b`](https://d48a47d4.deepnest-net.pages.dev/en/docs/)
 
-The first docs preview uses the verified v1.5.6 release snapshot. On newer preview builds, the same snapshot can be used if the live GitHub release request fails. Version and download counts may lag behind GitHub.
+The first docs preview uses the verified v1.5.6 release snapshot. Newer previews also include a beta snapshot for GitHub outages. Versions and download counts may lag behind GitHub.
 
 ## Reproduce locally
 

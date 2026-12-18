@@ -1,0 +1,30 @@
+{
+  "github": {
+    "monthly": {
+      "cents": 1000,
+      "currency": "USD",
+      "names": [
+        "dorkmo"
+      ],
+      "date": "2026-12-18"
+    },
+    "once": {
+      "cents": 4000,
+      "currency": "USD",
+      "names": [
+        "issayori",
+        "ocbd73"
+      ],
+      "date": "2026-12-18"
+    }
+  },
+  "patreon": {
+    "monthly": {
+      "cents": 3530,
+      "currency": "EUR",
+      "names": [],
+      "date": "2026-12-18",
+      "estimatedNet": true
+    }
+  }
+}
