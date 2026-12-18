@@ -19,9 +19,22 @@ let downloads;
 for (const lang of ['en', 'de']) {
   const home = read(lang + '/index.html');
   assert.ok(home.includes('id="goto-download"') && home.includes('id="download-options"'));
+  const sponsorPath = lang === 'de' ? '/de/sponsoren/' : '/en/sponsoring/';
+  assert.ok(home.split('class="hero"')[1].split('</section>')[0].includes(`href="${sponsorPath}"`));
+  const appeal = home.split('id="goto-download"')[1].split('id="download-options"')[0];
+  assert.ok(appeal.includes('id="support-deepnest"'));
+  assert.ok(appeal.includes(`href="${sponsorPath}"`));
+  const prompts = [...home.matchAll(/<dialog\b[^>]*id="donation-prompt"[^>]*>(.*?)<\/dialog>/gs)];
+  assert.equal(prompts.length, 1, 'Both channels share one donation dialog');
+  const prompt = prompts[0][1];
+  assert.match(prompt, /data-selected-file/);
+  assert.match(prompt, /<button\b[^>]*data-close-prompt/);
+  assert.match(prompt, /<a\b[^>]*data-continue-download/);
+  assert.ok(prompt.includes(lang === 'de' ? 'Kostenlos herunterladen' : 'Download for free'));
   const files = [...home.matchAll(/<tr[^>]*data-channel="(stable|beta)"[^>]*>(.*?)<\/tr>/gs)].map(([, channel, row]) => {
     const [, version, file] = row.match(/href="https:\/\/github\.com\/deepnest-next\/deepnest\/releases\/download\/v?([^/]+)\/([^"]+)"/) ?? [];
     assert.ok(file, 'Every asset needs a GitHub download link');
+    assert.match(row, /<a\b[^>]*data-download-file="[^"]+"/, 'Every file opens the voluntary donation prompt');
     if (channel === 'stable') assert.equal(version, meta.version);
     else assert.match(version, /^\d+\.\d+\.\d+-beta(?:\.\d+)?$/);
     return { channel, version, file };
@@ -31,7 +44,12 @@ for (const lang of ['en', 'de']) {
   assert.equal(betas.size, Number(home.includes('id="tab-beta"')));
   if (downloads) assert.deepEqual(files, downloads, 'Both languages must offer the same downloads');
   downloads = files;
-  const supporters = read(lang === 'de' ? 'de/sponsoren/index.html' : 'en/sponsoring/index.html');
+  const supporters = read(sponsorPath.slice(1) + 'index.html');
+  for (const url of ['https://github.com/sponsors/deepnest-next', 'https://www.patreon.com/c/deepnest_next']) {
+    const link = [...prompt.matchAll(/<a\b[^>]*>/g)].find(([tag]) => tag.includes(`href="${url}"`))?.[0];
+    assert.ok(link?.includes('target="_blank"') && link.includes('noopener'), 'Donating must keep the download open');
+    assert.ok(supporters.includes(`href="${url}"`));
+  }
   for (const id of ['supporters', 'monthly-pledges', 'one-time-donations']) assert.ok(supporters.includes(`id="${id}"`));
   assert.doesNotMatch(supporters, /PATREON_|GITHUB_TOKEN|DONATION_HISTORY|sponsorEntity|will_pay_amount_cents/);
   assert.equal(supporters.includes('id="donation-history"'), Boolean(donations));

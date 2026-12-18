@@ -2,6 +2,7 @@
 import { classifyAsset, formatBytes } from '../lib/downloads';
 import type { Release } from '../lib/release';
 import { discord, docsEnabled, github, labels, type Lang } from '../lib/site';
+import DonationPrompt from './DonationPrompt.astro';
 import Icon from './Icon.astro';
 
 interface Props { lang: Lang; release: Release; beta?: Release }
@@ -43,6 +44,7 @@ const fileCount = (n: number) => (de ? `${n} ${n === 1 ? 'Datei' : 'Dateien'}` :
       {de ? 'Alle Versionen' : 'All releases'} <Icon name="external" size={18} />
     </a>
   </div>
+  <DonationPrompt {lang} />
   <div id="download-options">
     {hasBeta && (
       <div class="channels" role="tablist" aria-label={de ? 'Veröffentlichungskanal' : 'Release channel'} hidden>
@@ -134,7 +136,7 @@ const fileCount = (n: number) => (de ? `${n} ${n === 1 ? 'Datei' : 'Dateien'}` :
                   <td>{formatBytes(asset.size, lang)}</td>
                   <td>{asset.download_count.toLocaleString(lang)}<span class="mobile-label"> Downloads</span></td>
                   <td>
-                    <a class="button small" href={asset.browser_download_url} aria-label={`Download ${asset.name}`}>
+                    <a class="button small" href={asset.browser_download_url} data-download-file={asset.name} aria-label={`Download ${asset.name}`}>
                       <Icon name="download" size={16} /> {t.download}
                     </a>
                   </td>
@@ -233,6 +235,31 @@ const fileCount = (n: number) => (de ? `${n} ${n === 1 ? 'Datei' : 'Dateien'}` :
       : /Linux/.test(ua) && !/Android/.test(ua) ? 'Linux' : 'all';
     apply();
     if (filters) filters.hidden = false;
+
+    const donation = document.querySelector<HTMLDialogElement>('dialog#donation-prompt');
+    const selectedFile = donation?.querySelector<HTMLElement>('[data-selected-file]');
+    const continueLink = donation?.querySelector<HTMLAnchorElement>('a[data-continue-download]');
+    if (donation && selectedFile && continueLink && typeof donation.showModal === 'function') {
+      let trigger: HTMLAnchorElement | undefined;
+      for (const link of root.querySelectorAll<HTMLAnchorElement>('a[data-download-file]')) {
+        link.setAttribute('aria-haspopup', 'dialog');
+        link.addEventListener('click', event => {
+          // Middle and modified clicks keep the browser's own behavior.
+          if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+          selectedFile.textContent = link.dataset.downloadFile!;
+          continueLink.href = link.href;
+          try { donation.showModal(); } catch { return; } // the plain download still works
+          event.preventDefault();
+          trigger = link;
+        });
+      }
+      // Closing keeps the href, so the link's own navigation still runs once.
+      continueLink.addEventListener('click', () => donation.close());
+      donation.querySelector('[data-close-prompt]')?.addEventListener('click', () => donation.close());
+      donation.addEventListener('click', event => { if (event.target === donation) donation.close(); });
+      // Safari does not focus links on click, so the dialog alone would not return focus.
+      donation.addEventListener('close', () => trigger?.focus());
+    }
   }
 </script>
 <style>
