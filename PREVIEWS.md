@@ -23,7 +23,14 @@ Stable is selected first. Select **Beta** to see its test builds and release not
 
 The support cards show each platform’s reporting date. When API access is missing, previews use the reviewed public GitHub names, GitHub totals and the estimated monthly earnings published by Patreon. A missing amount means we have no confirmed figure. See [the data sources](DEPLOYMENT.md#supporters-and-donations) for how to update them.
 
-The branch addresses follow successful deployments. If a newer build changes, compare it with these verified builds from 18 December 2026.
+## Fixed builds from 18 December 2026
+
+The branch addresses above follow new deployments. These fixed links open the exact builds checked for this update.
+
+- [Stable and beta downloads, `1c0a5e3`](https://40599ab4.deepnest-net.pages.dev/de/#goto-download) and [the support report](https://40599ab4.deepnest-net.pages.dev/de/sponsoren/#supporters)
+- [The same changes with documentation, `53b9f1f`](https://6dac4ea7.deepnest-net.pages.dev/en/docs/)
+
+The initial Astro builds are available for comparison.
 
 - [Feature preview without docs, `fa393f5`](https://36584a0d.deepnest-net.pages.dev/en/)
 - [First docs preview, `777e52b`](https://d48a47d4.deepnest-net.pages.dev/en/docs/)
