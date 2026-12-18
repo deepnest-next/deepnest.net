@@ -1,6 +1,7 @@
 {
   "defaultLanguage": "en",
   "languages": ["en", "de"],
+  "enableDonationHistory": false,
   "showSponsorNames": {
     "github": false,
     "patreon": false

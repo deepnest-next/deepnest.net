@@ -7,6 +7,7 @@ Review the Astro redesign here. These are development builds on Cloudflare Pages
 | Homepage | [Home](https://feat-astro-website.deepnest-net.pages.dev/en/) | [Startseite](https://feat-astro-website.deepnest-net.pages.dev/de/) |
 | Stable and beta downloads | [Choose version](https://feat-astro-website.deepnest-net.pages.dev/en/#goto-download) | [Version wählen](https://feat-astro-website.deepnest-net.pages.dev/de/#goto-download) |
 | Monthly support and one-time donations | [Supporters](https://feat-astro-website.deepnest-net.pages.dev/en/sponsoring/#supporters) | [Spenden](https://feat-astro-website.deepnest-net.pages.dev/de/sponsoren/#supporters) |
+| Monthly receipts and total (fictional example) | [Donation history](https://preview-donation-history.deepnest-net.pages.dev/en/sponsoring/#donation-history) | [Spendenverlauf](https://preview-donation-history.deepnest-net.pages.dev/de/sponsoren/#donation-history) |
 | Blog | [All posts](https://feat-astro-website.deepnest-net.pages.dev/en/blog/) | [Alle Beiträge](https://feat-astro-website.deepnest-net.pages.dev/de/blog/) |
 | Sample article | [Reading a nesting result](https://feat-astro-website.deepnest-net.pages.dev/en/blog/reading-a-nest/) | [Ein Nesting-Ergebnis richtig lesen](https://feat-astro-website.deepnest-net.pages.dev/de/blog/reading-a-nest/) |
 | Documentation enabled | [Guides](https://preview-astro-docs.deepnest-net.pages.dev/en/docs/) | [Anleitungen](https://preview-astro-docs.deepnest-net.pages.dev/de/docs/) |
@@ -16,12 +17,13 @@ Review the Astro redesign here. These are development builds on Cloudflare Pages
 
 - [The feature branch](https://feat-astro-website.deepnest-net.pages.dev/) follows `feat/astro-website`. It includes the blog and leaves documentation off by default. Check the [sitemap](https://feat-astro-website.deepnest-net.pages.dev/sitemap.xml) or the [app notification feed](https://feat-astro-website.deepnest-net.pages.dev/app_notifications.json).
 - [The documentation preview](https://preview-astro-docs.deepnest-net.pages.dev/) follows `preview/astro-docs`. Use it to review the navigation, guide pages and links with documentation enabled.
+- [The donation history preview](https://preview-donation-history.deepnest-net.pages.dev/) follows `preview/donation-history`. Only its monthly breakdown and total use fictional figures. The [history setting](DEPLOYMENT.md#monthly-donation-history) is off in the other two builds.
 
-Both branch links select a language from your session or browser. The links in the table go directly to the chosen language.
+The branch links select a language from your session or browser. The links in the table go directly to the chosen language.
 
 Stable is selected first. Select **Beta** to see its test builds and release notes. The OS filter applies to both versions. All downloads still come from GitHub.
 
-Both previews show monthly and one-time totals without donor names or account links. Each platform has its own [visibility setting](DEPLOYMENT.md#show-amounts-without-names). When API access is missing, previews use dated GitHub totals and the estimated monthly earnings published by Patreon. A missing amount means we have no confirmed figure.
+All three previews show monthly and one-time totals without donor names or account links. Each platform has its own [visibility setting](DEPLOYMENT.md#show-amounts-without-names). When API access is missing, previews use dated GitHub totals and the estimated monthly earnings published by Patreon. A missing amount means we have no confirmed figure.
 
 ## Fixed builds from 18 December 2026
 

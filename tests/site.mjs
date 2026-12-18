@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { existsSync, globSync, readFileSync } from 'node:fs';
 import settings from '../config.page.json' with { type: 'json' };
-import { showSponsorNames } from '../src/lib/sponsors.ts';
+import { getDonationHistory, showSponsorNames } from '../src/lib/sponsors.ts';
 
 if (existsSync('.env')) process.loadEnvFile();
 const docs = (process.env.ENABLE_DOCS ?? String(settings.enableDocs)) === 'true';
 const showNames = showSponsorNames(settings.showSponsorNames);
+const donations = getDonationHistory();
 const read = file => readFileSync('_site/' + file, 'utf8');
 const sitemap = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => new URL(m[1]).pathname);
 const pages = globSync('**/index.html', { cwd: '_site' }).map(file => '/' + file.slice(0, -10));
@@ -32,7 +33,23 @@ for (const lang of ['en', 'de']) {
   downloads = files;
   const supporters = read(lang === 'de' ? 'de/sponsoren/index.html' : 'en/sponsoring/index.html');
   for (const id of ['supporters', 'monthly-pledges', 'one-time-donations']) assert.ok(supporters.includes(`id="${id}"`));
-  assert.doesNotMatch(supporters, /PATREON_|GITHUB_TOKEN|sponsorEntity|will_pay_amount_cents/);
+  assert.doesNotMatch(supporters, /PATREON_|GITHUB_TOKEN|DONATION_HISTORY|sponsorEntity|will_pay_amount_cents/);
+  assert.equal(supporters.includes('id="donation-history"'), Boolean(donations));
+  if (donations) {
+    const history = supporters.split('id="donation-history"')[1].split('</section>')[0];
+    assert.doesNotMatch(history, /<a\b/);
+    assert.equal(history.includes(lang === 'de' ? 'Beispieldaten' : 'Example data'), donations.example);
+    const tables = [...history.matchAll(/<table\b[^>]*>(.*?)<\/table>/gs)];
+    assert.equal(tables.length, donations.history.length);
+    for (const [i, { currency, months, total }] of donations.history.entries()) {
+      const table = tables[i][1];
+      assert.ok(table.includes(currency));
+      assert.deepEqual([...table.matchAll(/datetime="([^"]+)"/g)].map(m => m[1]), months.map(m => m.month));
+      const sum = new Intl.NumberFormat(lang, { minimumFractionDigits: 2 }).format(total.total + 'e-2');
+      const cells = [...table.split('<tfoot')[1].matchAll(/<td\b[^>]*>(.*?)<\/td>/gs)];
+      assert.equal(cells.at(-1)?.[1].trim(), sum);
+    }
+  }
   const report = supporters.split('id="supporters"')[1].split('</p>')[0];
   if (!showNames.github) assert.doesNotMatch(report, /href="https:\/\/github\.com\//);
   if (!showNames.github && !showNames.patreon) assert.doesNotMatch(report, /<(?:ul|li)\b/);
