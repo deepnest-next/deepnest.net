@@ -20,6 +20,7 @@
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",
     "astro": "^7.5.2",
+    "i18next": "^27.2.15",
     "marked": "^15.0.7"
   },
   "devDependencies": {

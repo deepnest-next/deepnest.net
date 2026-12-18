@@ -8,13 +8,18 @@ const article = z.object({
   draft: z.boolean().default(false),
 });
 
+// Preserve the language tag's casing in paths such as pt-BR/first-nest.
+const articles = (base: string) => glob({
+  base, pattern: '*/*.md', generateId: ({ entry }) => entry.replace(/\.md$/, ''),
+});
+
 export const collections = {
   blog: defineCollection({
-    loader: glob({ base: './src/content/blog', pattern: '{en,de}/*.md' }),
+    loader: articles('./src/content/blog'),
     schema: article.extend({ date: z.coerce.date(), category: z.string() }),
   }),
   docs: defineCollection({
-    loader: glob({ base: './src/content/docs', pattern: '{en,de}/*.md' }),
+    loader: articles('./src/content/docs'),
     schema: article.extend({ order: z.number().int() }),
   }),
   notifications: defineCollection({

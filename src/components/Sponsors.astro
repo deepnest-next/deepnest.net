@@ -3,37 +3,30 @@ import Icon from './Icon.astro';
 import DonationHistory from './DonationHistory.astro';
 import Supporters from './Supporters.astro';
 import { getDonationHistory } from '../lib/sponsors';
-import { githubSponsors, patreon, type Lang } from '../lib/site';
+import { translate } from '../lib/i18n';
+import { githubSponsors, legacyId, patreon, type Lang } from '../lib/site';
 
 interface Props { lang: Lang }
-const de = Astro.props.lang === 'de';
+const { lang } = Astro.props;
+const t = translate(lang);
 const donations = getDonationHistory();
-const quotes = de ? [
-  ['deepnest hat unsere Materialkosten um 25% reduziert und unsere Effizienz erheblich verbessert. Es ist eine Freude, ein solches Projekt zu unterstützen.', 'Maria Schmidt, Produktionsleitung'],
-  ['Als Teil der Open-Source-Gemeinschaft fühlt es sich gut an, zu Projekten beizutragen, die einen echten Unterschied in der Fertigungsindustrie machen.', 'Thomas Weber, Hobbyist & Tischler'],
-] : [
-  ["deepnest has reduced our material costs by 25% and significantly improved our efficiency. It's a pleasure to support such a project.", 'Maria Schmidt, Production Manager'],
-  ['As part of the open source community, it feels good to contribute to projects that make a real difference in the manufacturing industry.', 'Thomas Weber, Hobbyist & Woodworker'],
+const quotes = [
+  [t('sponsors.quotes.maria.text'), t('sponsors.quotes.maria.author')],
+  [t('sponsors.quotes.thomas.text'), t('sponsors.quotes.thomas.author')],
 ];
-const questions = de ? [
-  ['wie-werden-die-sponsorengelder-verwendet', 'Wie werden die Sponsorengelder verwendet?', 'Damit bezahlen wir die Entwicklung neuer Funktionen, Fehlerbehebungen, den Betrieb der Server und die Arbeit an Anleitungen und Dokumentation.'],
-  ['welche-vorteile-erhalte-ich-als-sponsor', 'Welche Vorteile erhalte ich als Sponsor?', 'Je nach Stufe nennen wir dich auf der Website, geben dir frühen Zugang zu neuen Funktionen oder bieten direkten Support. Auf höheren Stufen kannst du auch an der Planung mitwirken.'],
-  ['kann-ich-auch-einmalig-spenden', 'Kann ich auch einmalig spenden?', 'Auf GitHub Sponsors kannst du eine einmalige Spende wählen. Auf Patreon sind Einzelzahlungen bei entsprechend gekennzeichneten Beiträgen möglich.'],
-  ['ist-meine-spende-steuerlich-absetzbar', 'Ist meine Spende steuerlich absetzbar?', 'Bitte kläre mit deiner Steuerberatung, ob du deinen Beitrag absetzen kannst.'],
-] : [
-  ['how-are-the-sponsorship-funds-used', 'How are the sponsorship funds used?', 'Contributions pay for new features, bug fixes, servers, documentation and learning materials.'],
-  ['what-benefits-do-i-receive-as-a-sponsor', 'What benefits do I receive as a sponsor?', 'Depending on the tier, we can feature you on the website, offer early access to new features or provide direct support. Higher tiers can also help shape the roadmap.'],
-  ['can-i-also-make-a-one-time-donation', 'Can I also make a one-time donation?', 'Choose a one-time donation on GitHub Sponsors. On Patreon you can pay once for posts where a purchase option is available.'],
-  ['is-my-donation-tax-deductible', 'Is my donation tax-deductible?', 'Please ask your tax advisor whether you can deduct your contribution.'],
+const questions = [
+  [legacyId(lang, 'how-are-the-sponsorship-funds-used'), t('sponsors.faq.funds.question'), t('sponsors.faq.funds.answer')],
+  [legacyId(lang, 'what-benefits-do-i-receive-as-a-sponsor'), t('sponsors.faq.benefits.question'), t('sponsors.faq.benefits.answer')],
+  [legacyId(lang, 'can-i-also-make-a-one-time-donation'), t('sponsors.faq.oneTime.question'), t('sponsors.faq.oneTime.answer')],
+  [legacyId(lang, 'is-my-donation-tax-deductible'), t('sponsors.faq.tax.question'), t('sponsors.faq.tax.answer')],
 ];
 ---
 <div class="page-head panel">
   <div class="container">
-    <p class="eyebrow">{de ? 'Sponsoren' : 'Sponsors'}</p>
-    <h1 id={de ? 'unsere-sponsoren' : 'our-supporters'}>{de ? 'Unterstütze deepnest-next' : 'Support deepnest-next'}</h1>
-    <p class="lead" id={de ? 'die-bedeutung-finanzieller-unterstuetzung-fuer-open-source' : 'the-importance-of-financial-support-for-open-source'}>
-      {de ? 'Danke an alle, die deepnest-next unterstützen. Mit euren Beiträgen können wir Fehler beheben, neue Funktionen entwickeln und die Software für alle kostenlos anbieten.'
-          : 'Thank you to everyone who supports deepnest-next. Your contributions help us fix bugs, develop new features and keep the software free for everyone.'}
+    <p class="eyebrow">{t('common.sponsors')}</p>
+    <h1 id={legacyId(lang, 'our-supporters')}>{t('sponsors.title')}</h1>
+    <p class="lead" id={legacyId(lang, 'the-importance-of-financial-support-for-open-source')}>
+      {t('sponsors.lead')}
     </p>
     <div class="actions">
       <a class="button" href={githubSponsors}><Icon name="github" /> GitHub Sponsors</a>
@@ -42,11 +35,11 @@ const questions = de ? [
   </div>
 </div>
 <div class="container section">
-  <Supporters lang={Astro.props.lang} />
-  {donations && <DonationHistory lang={Astro.props.lang} {...donations} />}
-  <section class="sponsor" id={de ? 'aktuelle-sponsoren' : 'current-sponsors'}>
+  <Supporters {lang} />
+  {donations && <DonationHistory {lang} {...donations} />}
+  <section class="sponsor" id={legacyId(lang, 'current-sponsors')}>
     <div>
-      <p class="eyebrow">{de ? 'Hauptsponsor' : 'Main sponsor'}</p>
+      <p class="eyebrow">{t('sponsors.mainSponsor')}</p>
       <h2>DeineAgentur UG (haftungsbeschränkt)</h2>
       <a class="text-link" href="https://www.deineagentur.com/">www.deineagentur.com <Icon name="external" size={16} /></a>
     </div>
@@ -55,18 +48,18 @@ const questions = de ? [
     </a>
   </section>
   <section>
-    <h2 id={de ? 'was-unsere-unterstuetzer-sagen' : 'what-our-supporters-say'}>{de ? 'Was unsere Unterstützer sagen' : 'What our supporters say'}</h2>
+    <h2 id={legacyId(lang, 'what-our-supporters-say')}>{t('sponsors.quotesTitle')}</h2>
     <div class="quotes">
       {quotes.map(([quote, author]) => (
         <figure>
-          <blockquote>{de ? '„' : '“'}{quote}{de ? '“' : '”'}</blockquote>
+          <blockquote>{quote}</blockquote>
           <figcaption>{author}</figcaption>
         </figure>
       ))}
     </div>
   </section>
   <section>
-    <h2 id={de ? 'haeufig-gestellte-fragen' : 'frequently-asked-questions'}>{de ? 'Häufig gestellte Fragen' : 'Frequently asked questions'}</h2>
+    <h2 id={legacyId(lang, 'frequently-asked-questions')}>{t('sponsors.faqTitle')}</h2>
     {questions.map(([id, question, answer]) => (
       <details id={id}>
         <summary>{question}<Icon name="chevron" /></summary>
@@ -74,7 +67,7 @@ const questions = de ? [
       </details>
     ))}
     <a class="text-link contact" href="mailto:stuff@deepnest.net">
-      <Icon name="mail" /> {de ? 'Bei Fragen schreib uns' : 'Contact us with questions'}
+      <Icon name="mail" /> {t('sponsors.contact')}
     </a>
   </section>
 </div>

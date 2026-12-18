@@ -1,29 +1,32 @@
 ---
 import Icon from './Icon.astro';
-import { formattedDate, type Lang } from '../lib/site';
+import { translate } from '../lib/i18n';
+import { formattedDate, localeFor, type Lang } from '../lib/site';
 import { getSupport, type Support } from '../lib/sponsors';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const de = lang === 'de';
+const t = translate(lang);
+// Split the translated phrase so <time> wraps only the date.
+const [asOfBefore, asOfAfter] = t('supporters.asOf', { date: '\0' }).split('\0');
 const reports = await getSupport();
 const platforms = [
   { id: 'github', name: 'GitHub' },
   { id: 'patreon', name: 'Patreon' },
 ] as const;
 const periods = [
-  { id: 'monthly', title: de ? 'Monatliche Unterstützung' : 'Monthly support' },
-  { id: 'once', title: de ? 'Erfasste Einmalspenden' : 'One-time donations to date' },
+  { id: 'monthly', title: t('supporters.monthly') },
+  { id: 'once', title: t('supporters.once') },
 ] as const;
 const hasNames = platforms.some(({ id }) => periods.some(period => reports[id][period.id]?.names.length));
 function amount({ cents, currency }: Support) {
-  return new Intl.NumberFormat(lang, {
+  return new Intl.NumberFormat(localeFor(lang), {
     style: 'currency', currency, currencyDisplay: 'code', minimumFractionDigits: cents % 100 ? 2 : 0,
   }).format(cents / 100);
 }
 ---
 <section id="supporters">
-  <h2>{de ? 'Danke für eure Unterstützung' : 'Thank you to our supporters'}</h2>
+  <h2>{t('supporters.title')}</h2>
   <div class="totals">
     {periods.map(({ id, title }) => {
       const github = reports.github[id];
@@ -41,7 +44,7 @@ function amount({ cents, currency }: Support) {
                   <span><Icon name={platform.id} size={18} />{platform.name}</span>
                   {data
                     ? <b>{data.estimatedNet && '≈ '}{amount(data)}</b>
-                    : <small>{de ? 'Noch keine Daten' : 'Data unavailable'}</small>}
+                    : <small>{t('supporters.unavailable')}</small>}
                 </div>
                 {data && (
                   <>
@@ -53,9 +56,9 @@ function amount({ cents, currency }: Support) {
                       </ul>
                     )}
                     <small>
-                      {data.estimatedNet && <a href="https://members.deepnest.net/">{de ? 'Schätzung nach Gebühren' : 'Estimate after fees'}</a>}
-                      {data.estimatedNet ? ' · ' : (de ? 'Stand ' : 'As of ')}
-                      <time datetime={data.date}>{formattedDate(new Date(data.date), lang)}</time>
+                      {data.estimatedNet && <a href="https://members.deepnest.net/">{t('supporters.estimate')}</a>}
+                      {data.estimatedNet ? ' · ' : asOfBefore}
+                      <time datetime={data.date}>{formattedDate(new Date(data.date), lang)}</time>{!data.estimatedNet && asOfAfter}
                     </small>
                   </>
                 )}
@@ -67,12 +70,8 @@ function amount({ cents, currency }: Support) {
     })}
   </div>
   <p>
-    {de
-      ? 'Die Beträge oben enthalten auch anonyme Beiträge. Sie sind vor Abzug der Gebühren angegeben, außer bei Schätzungen.'
-      : 'The figures above include anonymous contributions and are before fees unless marked as estimates.'}
-    {hasNames && (de
-      ? ' Wir nennen nur öffentliche GitHub-Namen und freigegebene Patreon-Namen.'
-      : ' We only list public GitHub handles and Patreon names shared with permission.')}
+    {t('supporters.note')}
+    {hasNames && ` ${t('supporters.namesNote')}`}
   </p>
 </section>
 <style>

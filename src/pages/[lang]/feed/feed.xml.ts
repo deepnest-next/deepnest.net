@@ -1,21 +1,20 @@
 import type { APIRoute } from 'astro';
+import { translate } from '../../../lib/i18n';
+import { xml } from '../../../lib/xml';
 import { articlePath, posts } from '../../../lib/articles';
 import { feedEnabled, localePaths, type Lang } from '../../../lib/site';
 
 export const getStaticPaths = () => feedEnabled ? localePaths() : [];
 
-function xml(value: string) {
-  return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
-}
-
 export const GET: APIRoute = async ({ props, site, url }) => {
   const lang = props.lang as Lang;
+  const t = translate(lang);
   const entries = await posts(lang);
   const blog = new URL(`/${lang}/blog/`, import.meta.env.DEV ? url.origin : site);
   const feed = `<?xml version="1.0" encoding="utf-8"?>
 <?xml-stylesheet type="text/xsl" href="pretty-atom-feed.xsl"?>
-<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="${lang}">
-  <title>deepnest-next Blog</title>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="${xml(lang)}">
+  <title>${xml(t('feed.title'))}</title>
   <id>${blog}</id>
   <link href="${blog}"/>
   <link href="${new URL(url.pathname, blog)}" rel="self"/>

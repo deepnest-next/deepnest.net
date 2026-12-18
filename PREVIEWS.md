@@ -22,6 +22,8 @@ Review the Astro redesign here. These are development builds on Cloudflare Pages
 
 The branch links select a language from your session or browser. The links in the table go directly to the chosen language.
 
+Check the original blue NEXT logo in the header and footer. Use the globe menu on a blog post or guide to switch between the German and English versions. The [translator guide](src/locales/README.md) links to both language files.
+
 Stable is selected first. Select **Beta** to see its test builds and release notes. The OS filter applies to both versions. All downloads still come from GitHub.
 
 The heart link on the homepage and the appeal above the version selector lead to the sponsors page. Choose **Download** on any file to see the voluntary donation prompt. GitHub Sponsors and Patreon open in a new tab. Return to the prompt and choose **Download for free** to get the selected file. Close it or press Escape to cancel.

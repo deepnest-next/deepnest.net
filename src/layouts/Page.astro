@@ -2,23 +2,29 @@
 import Brand from '../components/Brand.astro';
 import Header from '../components/Header.astro';
 import Icon from '../components/Icon.astro';
-import { discord, docsEnabled, feedEnabled, github, labels, routes, type Lang } from '../lib/site';
+import { defaultLanguage, discord, docsEnabled, feedEnabled, github, languages, pagePath, routes, type Lang } from '../lib/site';
+import { translate } from '../lib/i18n';
 import '../styles/site.css';
 
 interface Props {
   lang: Lang;
   title: string;
   description?: string;
-  alternate?: string | null;
+  alternates?: Partial<Record<Lang, string>>;
   source?: string;
   noindex?: boolean;
 }
 
-const { lang, title, description = labels[lang].description, source, noindex } = Astro.props;
-const t = labels[lang];
+const { lang, title, source, noindex } = Astro.props;
+const t = translate(lang);
 const home = `/${lang}/`;
-const other = lang === 'en' ? 'de' : 'en';
-const { alternate = Astro.url.pathname.replace(home, `/${other}/`) } = Astro.props;
+const description = Astro.props.description ?? t('common.description');
+const alternates = Astro.props.alternates ?? Object.fromEntries(languages.map(other =>
+  [other, Astro.url.pathname.replace(home, `/${other}/`)]
+));
+const translations = Object.entries(alternates).flatMap(([other, href]) =>
+  other !== lang && href ? [{ other, href }] : []
+);
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const branch = import.meta.env.CF_PAGES_BRANCH || 'main';
 const siteTitle = `${title} · deepnest-next`;
@@ -34,9 +40,9 @@ const siteTitle = `${title} · deepnest-next`;
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
     <link rel="alternate" hreflang={lang} href={canonical} />
-    {alternate && <link rel="alternate" hreflang={other} href={new URL(alternate, Astro.site)} />}
+    {translations.map(({ other, href }) => <link rel="alternate" hreflang={other} href={new URL(href, Astro.site)} />)}
     {Astro.url.pathname === home && <link rel="alternate" hreflang="x-default" href={Astro.site} />}
-    {feedEnabled && <link rel="alternate" href={home + 'feed/feed.xml'} type="application/atom+xml" title="deepnest-next Blog" />}
+    {feedEnabled && <link rel="alternate" href={home + 'feed/feed.xml'} type="application/atom+xml" title={t('feed.title')} />}
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
@@ -70,8 +76,8 @@ const siteTitle = `${title} · deepnest-next`;
     </script>
   </head>
   <body>
-    <a class="skip" href="#skip">{t.skip}</a>
-    <Header lang={lang} alternate={alternate ?? `/${other}/`} />
+    <a class="skip" href="#skip">{t('common.skip')}</a>
+    <Header {lang} {alternates} />
     <main id="skip" tabindex="-1">
       <slot />
     </main>
@@ -79,26 +85,28 @@ const siteTitle = `${title} · deepnest-next`;
       <div class="container">
         <div class="top">
           <Brand lang={lang} />
-          <nav aria-label={lang === 'de' ? 'Weitere Links' : 'More links'}>
-            <a href={home + '#goto-download'}>{t.download}</a>
-            <a href={home + 'blog/'}>Blog</a>
-            {docsEnabled && <a href={home + 'docs/'}>{t.docs}</a>}
-            <a href={home + routes[lang].sponsors + '/'}>{t.sponsors}</a>
-            <a href={github + '/issues'}>{t.support}</a>
+          <nav aria-label={t('common.moreLinks')}>
+            <a href={home + '#goto-download'}>{t('common.download')}</a>
+            <a href={home + 'blog/'}>{t('common.blog')}</a>
+            {docsEnabled && <a href={home + 'docs/'}>{t('common.docs')}</a>}
+            <a href={home + routes[lang].sponsors + '/'}>{t('common.sponsors')}</a>
+            <a href={github + '/issues'}>{t('common.support')}</a>
           </nav>
           <div class="social">
             <a href="https://github.com/deepnest-next" aria-label="GitHub" title="GitHub"><Icon name="github" size={22} /></a>
             <a href={discord} aria-label="Discord" title="Discord"><Icon name="discord" size={23} /></a>
-            <a href="mailto:stuff@deepnest.net" aria-label={t.contact} title={t.contact}><Icon name="mail" size={22} /></a>
+            <a href="mailto:stuff@deepnest.net" aria-label={t('common.contact')} title={t('common.contact')}><Icon name="mail" size={22} /></a>
           </div>
         </div>
         <div class="bottom">
           <span>© 2024–{new Date().getFullYear()} deepnest-next</span>
           <div>
-            {source && <a href={`https://github.com/deepnest-next/deepnest.net/edit/${branch}/${source}`}>{t.edit}</a>}
-            {alternate && <a lang={other} hreflang={other} href={alternate}>{labels[other].language}</a>}
-            <a href={home + routes[lang].imprint + '/'}>{t.imprint}</a>
-            <a href={home + routes[lang].privacy + '/'}>{t.privacy}</a>
+            {source && <a href={`https://github.com/deepnest-next/deepnest.net/edit/${branch}/${source}`}>{t('common.edit')}</a>}
+            {translations.map(({ other, href }) => (
+              <a lang={other} hreflang={other} href={href}>{translate(other)('common.language')}</a>
+            ))}
+            <a href={pagePath(lang, 'imprint') ?? pagePath(defaultLanguage, 'imprint')}>{t('common.imprint')}</a>
+            <a href={pagePath(lang, 'privacy') ?? pagePath(defaultLanguage, 'privacy')}>{t('common.privacy')}</a>
           </div>
         </div>
       </div>
