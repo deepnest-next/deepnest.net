@@ -1,11 +1,12 @@
 import { z } from 'astro/zod';
 import preview from './preview-support.json' with { type: 'json' };
+import settings from '../../config.page.json' with { type: 'json' };
 
 const cents = z.number().int().nonnegative();
 const currency = z.string().regex(/^[A-Z]{3}$/);
 const publicName = z.string().trim().min(1).max(100).refine(name => !/\S@\S/.test(name));
 const summary = z.object({
-  cents, currency, names: z.array(publicName).transform(names => [...new Set(names)].sort()), date: z.iso.date(),
+  cents, currency, names: z.array(publicName).transform(names => [...new Set(names)].sort()).default([]), date: z.iso.date(),
 }).strict();
 
 export type Support = z.infer<typeof summary> & { estimatedNet?: boolean };
@@ -13,6 +14,23 @@ export interface SupporterReport {
   monthly?: Support;
   once?: Support;
 }
+
+type Platform = 'github' | 'patreon';
+
+// Names are opt-in per platform: SHOW_<PLATFORM>_SPONSOR_NAMES=true, or a literal true in config when the variable is absent.
+export function showSponsorNames(config: Partial<Record<Platform, unknown>> | undefined, env: NodeJS.ProcessEnv = process.env): Record<Platform, boolean> {
+  const show = (platform: Platform) => {
+    const override = env[`SHOW_${platform.toUpperCase()}_SPONSOR_NAMES`];
+    return override === undefined ? config?.[platform] === true : override === 'true';
+  };
+  return { github: show('github'), patreon: show('patreon') };
+}
+
+// Totals and dates stay; identities go.
+const anonymous = ({ monthly, once }: SupporterReport): SupporterReport => ({
+  ...(monthly && { monthly: { ...monthly, names: [] } }),
+  ...(once && { once: { ...once, names: [] } }),
+});
 
 function report(amount: number, unit: string, names: string[]): Support {
   return summary.parse({
@@ -34,14 +52,14 @@ async function request(url: string, token: string, body?: string) {
   return response.json();
 }
 
-// Identity queries exclude private sponsorships. The totals query asks for no identities.
-const githubQuery = `query($after:String, $active:Boolean!, $totals:Boolean!) {
+// Identity queries exclude private sponsorships. Totals queries ask for no identities; the monthly total needs no records.
+const githubQuery = `query($after:String, $active:Boolean!, $totals:Boolean!, $records:Boolean!) {
   organization(login:"deepnest-next") {
     viewerCanAdminister
     recurring: sponsorshipsAsMaintainer(first:1, activeOnly:true, includePrivate:true) @include(if:$active) {
       totalRecurringMonthlyPriceInCents
     }
-    records: sponsorshipsAsMaintainer(first:100, after:$after, activeOnly:$active, includePrivate:$totals) {
+    records: sponsorshipsAsMaintainer(first:100, after:$after, activeOnly:$active, includePrivate:$totals) @include(if:$records) {
       pageInfo { hasNextPage endCursor }
       nodes {
         sponsorEntity @skip(if:$totals) { ... on User {login} ... on Organization {login} }
@@ -60,7 +78,7 @@ const githubPage = z.object({
       sponsorEntity: z.object({ login: z.string().regex(/^[a-zA-Z0-9-]+$/) }).nullish(),
       tier: z.object({ isOneTime: z.boolean(), monthlyPriceInCents: cents.optional() }).nullable(),
     })),
-  }),
+  }).optional(),
 });
 
 async function githubRecords(token: string, period: 'monthly' | 'once', totals = false) {
@@ -71,12 +89,14 @@ async function githubRecords(token: string, period: 'monthly' | 'once', totals =
   const seen = new Set<string>();
   do {
     const json = await request('https://api.github.com/graphql', token, JSON.stringify({
-      query: githubQuery, variables: { after, active, totals },
+      query: githubQuery, variables: { after, active, totals, records: !(active && totals) },
     }));
     if (json.errors?.length) throw new Error('GitHub Sponsors query failed');
     const page = githubPage.parse(json.data?.organization);
     if (!page.viewerCanAdminister) throw new Error('No access to complete sponsor totals');
     if (active) amount = cents.parse(page.recurring?.totalRecurringMonthlyPriceInCents);
+    if (active && totals) break;
+    if (!page.records) throw new Error('Incomplete GitHub sponsorship records');
     for (const { sponsorEntity, tier } of page.records.nodes) {
       if (!tier || tier.isOneTime !== (period === 'once')) continue;
       if (totals) amount += cents.parse(tier.monthlyPriceInCents);
@@ -91,11 +111,12 @@ async function githubRecords(token: string, period: 'monthly' | 'once', totals =
   return report(amount, 'USD', names);
 }
 
-export async function githubSupport(token: string): Promise<SupporterReport> {
-  const [monthly, publicOnce, totalOnce] = await Promise.all([
-    githubRecords(token, 'monthly'), githubRecords(token, 'once'), githubRecords(token, 'once', true),
+// Without names only the identity-free totals queries run.
+export async function githubSupport(token: string, names: boolean): Promise<SupporterReport> {
+  const [monthly, totalOnce, publicOnce] = await Promise.all([
+    githubRecords(token, 'monthly', !names), githubRecords(token, 'once', true), names ? githubRecords(token, 'once') : undefined,
   ]);
-  return { monthly, once: { ...totalOnce, names: publicOnce.names } };
+  return { monthly, once: { ...totalOnce, names: publicOnce?.names ?? [] } };
 }
 
 const campaign = z.object({ currency, is_monthly: z.literal(true) });
@@ -156,20 +177,25 @@ async function optional<T>(source: string, read: () => T | Promise<T>): Promise<
 async function loadSupport(): Promise<{ github: SupporterReport; patreon: SupporterReport }> {
   const { GITHUB_TOKEN, PATREON_TOKEN, PATREON_ACCESS_TOKEN, PATREON_CAMPAIGN_ID, PATREON_PUBLIC_NAMES, PATREON_ONE_TIME } = process.env;
   const token = PATREON_TOKEN || PATREON_ACCESS_TOKEN;
-  const approved = await optional('Patreon public names', () =>
-    z.record(z.string(), publicName).parse(JSON.parse(PATREON_PUBLIC_NAMES || '{}')));
+  const show = showSponsorNames(settings.showSponsorNames);
+  const approved = show.patreon ? await optional('Patreon public names', () =>
+    z.record(z.string(), publicName).parse(JSON.parse(PATREON_PUBLIC_NAMES || '{}'))) : {};
   const [github, monthly, once] = await Promise.all([
-    GITHUB_TOKEN ? optional('GitHub Sponsors', () => githubSupport(GITHUB_TOKEN)) : undefined,
+    GITHUB_TOKEN ? optional('GitHub Sponsors', () => githubSupport(GITHUB_TOKEN, show.github)) : undefined,
     token && PATREON_CAMPAIGN_ID ? optional('Patreon memberships', () =>
       patreonMonthly(token, PATREON_CAMPAIGN_ID, approved ?? {})) : undefined,
     PATREON_ONE_TIME ? optional('Patreon one-time donations', () =>
-      summary.parse(JSON.parse(PATREON_ONE_TIME))) : undefined,
+      summary.parse({ ...JSON.parse(PATREON_ONE_TIME), ...(!show.patreon && { names: [] }) })) : undefined,
   ]);
   const branch = process.env.CF_PAGES_BRANCH;
   const isPreview = branch ? branch !== 'main' : process.env.NODE_ENV === 'development';
-  return {
+  const reports = {
     github: github ?? (isPreview ? preview.github : {}),
     patreon: { monthly: monthly ?? (isPreview ? preview.patreon.monthly : undefined), once },
+  };
+  return {
+    github: show.github ? reports.github : anonymous(reports.github),
+    patreon: show.patreon ? reports.patreon : anonymous(reports.patreon),
   };
 }
 

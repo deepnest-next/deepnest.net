@@ -50,15 +50,34 @@ Keep app announcements in `content/notifications/`. Copy an existing entry and g
 
 The English and German pages share one build-time report. Configure access in an ignored local `.env` file or trusted Cloudflare Pages build secrets. Never expose tokens to the browser or untrusted branch builds. Rebuild after a payment, refund or visibility change.
 
+### Show amounts without names
+
+The default for both platforms is totals only. These settings in [config.page.json](config.page.json) cover monthly and one-time contributions in both languages.
+
+```json
+{
+  "showSponsorNames": {
+    "github": false,
+    "patreon": false
+  }
+}
+```
+
+Set either flag to `true` to allow that platform’s names. The build variables `SHOW_GITHUB_SPONSOR_NAMES` and `SHOW_PATREON_SPONSOR_NAMES` override the corresponding flags. Only the exact value `true` enables display. For example, `SHOW_GITHUB_SPONSOR_NAMES=true SHOW_PATREON_SPONSOR_NAMES=false yarn build` allows public GitHub handles while keeping Patreon anonymous.
+
+With names off, the generated site contains only the figures and their dates for that platform. Supporters cannot reveal hidden profiles through a browser control. These settings apply to new builds. Existing fixed preview URLs, cached copies and Git history can retain earlier published content. The separate main sponsor and testimonials are editorial content.
+
+### Data sources
+
 | Variable | What it supplies |
 | --- | --- |
 | `GITHUB_TOKEN` | Optional for public releases. To load [GitHub Sponsors](https://docs.github.com/en/graphql/reference/sponsors), the account must be able to administer `deepnest-next` and read its sponsorships. |
 | `PATREON_TOKEN` or `PATREON_ACCESS_TOKEN` | Creator access token with `campaigns` and `campaigns.members` access for the [Patreon API](https://docs.patreon.com/). |
 | `PATREON_CAMPAIGN_ID` | Numeric campaign ID for deepnest-next. |
-| `PATREON_PUBLIC_NAMES` | Optional JSON object mapping member IDs to approved public aliases, e.g. `{"123":"Example workshop"}`. Without permission, leave the ID out. |
+| `PATREON_PUBLIC_NAMES` | Used only with Patreon names enabled. Map member IDs to approved aliases, e.g. `{"123":"Example workshop"}`. Without permission, leave the ID out. |
 | `PATREON_ONE_TIME` | Reviewed all-time summary of one-time contributions, independent of the membership API. See below. |
 
-GitHub provides the active recurring total in USD. Historical sponsorships with a one-time tier count toward the separate one-time total. Records without an identifiable tier cannot be classified. Private sponsorships count toward the amounts. Only explicitly public GitHub handles are requested for display.
+GitHub provides the active recurring total in USD. Historical sponsorships with a one-time tier count toward the separate one-time total. Records without an identifiable tier cannot be classified. Private sponsorships count toward the amounts. GitHub handles are requested only when enabled and only for public sponsorships.
 
 Patreon monthly pledges use the next payment amount for active, paying members divided by their billing interval in months. Trials, gifts and free memberships are excluded. Annual pledges count as one twelfth each month. These figures are commitments before fees. The page combines matching currencies only when both gross amounts are available.
 
@@ -67,14 +86,14 @@ Patreon monthly pledges use the next payment amount for active, paying members d
 The membership API does not identify individual shop purchases. Review [Audience → Sales](https://support.patreon.com/hc/en-us/articles/16270370334605-Shop-Insights) privately. Include completed contributions only, exclude refunds, unrelated sales, membership payments and taxes, then sum the amounts before fees in one currency. Replace `PATREON_ONE_TIME` with the full updated summary each time. This illustrative value represents EUR 12.50 as of 30 June.
 
 ```dotenv
-PATREON_ONE_TIME='{"currency":"EUR","cents":1250,"date":"2026-06-30","names":["Example workshop"]}'
+PATREON_ONE_TIME='{"currency":"EUR","cents":1250,"date":"2026-06-30"}'
 ```
 
-In the Cloudflare dashboard use the JSON without the outer shell quotes. Include only names approved for publication, or use `"names":[]`. Never upload a raw export or commit any identifiers, email addresses or individual transactions.
+In the Cloudflare dashboard use the JSON without the outer shell quotes. The optional `"names":["Example workshop"]` field is ignored while Patreon names are disabled. Include only aliases approved for publication. Never upload a raw export or commit identifiers, email addresses or individual transactions.
 
 ### Missing data
 
-If a source is absent or fails, other available figures still render. Unknown amounts are marked as unavailable. Only `yarn dev` and Cloudflare preview branches can use [the dated fallback](src/lib/preview-support.json). Verify its GitHub names against public sponsorships and update the dates when refreshing. The [public Patreon figure](https://members.deepnest.net/) is an [estimate after fees](https://support.patreon.com/hc/en-us/articles/47114923757197-Earnings-Insights). It is labelled separately and never added to gross pledges. No Patreon members or one-time purchases are inferred from that figure.
+If a source is absent or fails, other available figures still render. Unknown amounts are marked as unavailable. Only `yarn dev` and Cloudflare preview branches can use [the dated fallback](src/lib/preview-support.json). Keep its name lists empty, even when live names are enabled. The [public Patreon figure](https://members.deepnest.net/) is an [estimate after fees](https://support.patreon.com/hc/en-us/articles/47114923757197-Earnings-Insights). It is labelled separately and never added to gross pledges. No Patreon members or one-time purchases are inferred from that figure.
 
 ## Cloudflare Pages
 

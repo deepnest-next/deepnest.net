@@ -1,32 +1,40 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { githubSupport, patreonMonthly } from '../src/lib/sponsors.ts';
+import { githubSupport, patreonMonthly, showSponsorNames } from '../src/lib/sponsors.ts';
 import snapshot from '../src/lib/preview-support.json' with { type: 'json' };
 
 const fresh = (id: string): Promise<typeof import('../src/lib/sponsors.ts')> => import('../src/lib/sponsors.ts?' + id);
 
-test('GitHub separates public names from totals including anonymous and repeated one-time gifts', async t => {
-  const fetch = t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
-    assert.equal(url, 'https://api.github.com/graphql');
-    assert.equal(init.redirect, 'error');
-    assert.equal(new Headers(init.headers).get('Authorization'), 'Bearer mock-github');
-    const { query, variables: { active, totals, after } } = JSON.parse(String(init.body));
-    assert.match(query, /includePrivate:\$totals/);
-    assert.match(query, /sponsorEntity @skip\(if:\$totals\)/);
-    assert.doesNotMatch(query, /\b(email|name|userId)\b/);
-    const tier = (login: string, isOneTime: boolean, monthlyPriceInCents: number) => ({
-      sponsorEntity: { login }, tier: { isOneTime, monthlyPriceInCents },
-    });
-    const nodes = totals
-      ? [tier('private', true, after ? 150 : 300), tier('old', false, 9999)]
-      : [tier('monthly', false, 250), tier('once', true, 300), { tier: null }, { sponsorEntity: null, tier: { isOneTime: false } }];
-    return Response.json({ data: { organization: {
-      viewerCanAdminister: true,
-      recurring: { totalRecurringMonthlyPriceInCents: active ? 500 : 9999 },
-      records: { nodes, pageInfo: { hasNextPage: !active && !after, endCursor: 'another' } },
-    } } });
+type Variables = { active: boolean; totals: boolean; records: boolean; after: string | null };
+
+// Ignores the query's directives and always returns logins and records, like a misbehaving API.
+const githubApi = (calls: Variables[]) => async (url: string, init: RequestInit) => {
+  assert.equal(url, 'https://api.github.com/graphql');
+  assert.equal(init.redirect, 'error');
+  assert.equal(new Headers(init.headers).get('Authorization'), 'Bearer mock-github');
+  const { query, variables } = JSON.parse(String(init.body));
+  const { active, totals, after } = variables as Variables;
+  calls.push(variables);
+  assert.match(query, /includePrivate:\$totals/);
+  assert.match(query, /sponsorEntity @skip\(if:\$totals\)/);
+  assert.match(query, /@include\(if:\$records\)/);
+  assert.doesNotMatch(query, /\b(email|name|userId)\b/);
+  const tier = (login: string, isOneTime: boolean, monthlyPriceInCents: number) => ({
+    sponsorEntity: { login }, tier: { isOneTime, monthlyPriceInCents },
   });
-  const result = await githubSupport('mock-github');
+  const nodes = totals
+    ? [tier('private', true, after ? 150 : 300), tier('old', false, 9999)]
+    : [tier('monthly', false, 250), tier('once', true, 300), { tier: null }, { sponsorEntity: null, tier: { isOneTime: false } }];
+  return Response.json({ data: { organization: {
+    viewerCanAdminister: true,
+    recurring: { totalRecurringMonthlyPriceInCents: active ? 500 : 9999 },
+    records: { nodes, pageInfo: { hasNextPage: !active && !after, endCursor: 'another' } },
+  } } });
+};
+
+test('GitHub separates public names from totals including anonymous and repeated one-time gifts', async t => {
+  const fetch = t.mock.method(globalThis, 'fetch', githubApi([]));
+  const result = await githubSupport('mock-github', true);
   assert.equal(fetch.mock.callCount(), 5);
   assert.equal(result.monthly?.cents, 500);
   assert.equal(result.once?.cents, 450);
@@ -83,7 +91,7 @@ test('One-time Patreon data survives API errors, is validated separately and nev
   const once = { cents: 4321, currency: 'EUR', names: ['Approved'], date: '2026-03-10' };
   const env = {
     GITHUB_TOKEN: 'secret', PATREON_ACCESS_TOKEN: 'secret', PATREON_CAMPAIGN_ID: '123',
-    PATREON_ONE_TIME: JSON.stringify(once), CF_PAGES_BRANCH: 'main',
+    PATREON_ONE_TIME: JSON.stringify(once), CF_PAGES_BRANCH: 'main', SHOW_PATREON_SPONSOR_NAMES: 'true',
   };
   t.mock.property(process, 'env', env);
   const logs = t.mock.method(console, 'warn', () => {});
@@ -103,7 +111,7 @@ test('One-time Patreon data survives API errors, is validated separately and nev
 });
 
 test('Only development and preview builds can show dated figures without credentials', async t => {
-  t.mock.property(process, 'env', {});
+  t.mock.property(process, 'env', { SHOW_GITHUB_SPONSOR_NAMES: 'true', SHOW_PATREON_SPONSOR_NAMES: 'true' });
   for (const branch of ['', 'main', 'feat/preview']) {
     process.env.CF_PAGES_BRANCH = branch;
     const { getSupport } = await fresh(branch || 'local');
@@ -112,4 +120,100 @@ test('Only development and preview builds can show dated figures without credent
     assert.deepEqual(patreon.monthly, branch === 'feat/preview' ? snapshot.patreon.monthly : undefined);
     assert.equal(patreon.once, undefined);
   }
+});
+
+test('Sponsor names are opt-in per platform: strict config booleans, exact "true" overrides', () => {
+  const off = { github: false, patreon: false };
+  // Defaults: missing, empty or the shipped all-false config.
+  for (const config of [undefined, {}, off]) assert.deepEqual(showSponsorNames(config, {}), off);
+  // Only a literal true in config counts.
+  assert.deepEqual(showSponsorNames({ github: true, patreon: false }, {}), { github: true, patreon: false });
+  assert.deepEqual(showSponsorNames({ github: 'true', patreon: 1 }, {}), off);
+  // An override wins in both directions, independently per platform.
+  assert.deepEqual(showSponsorNames(off, { SHOW_PATREON_SPONSOR_NAMES: 'true' }), { github: false, patreon: true });
+  assert.deepEqual(showSponsorNames({ github: true, patreon: true }, { SHOW_GITHUB_SPONSOR_NAMES: 'false' }), { github: false, patreon: true });
+  for (const invalid of ['TRUE', 'True', '1', 'yes', ' true', '']) {
+    assert.deepEqual(showSponsorNames({ github: true, patreon: true }, { SHOW_GITHUB_SPONSOR_NAMES: invalid, SHOW_PATREON_SPONSOR_NAMES: invalid }), off, invalid);
+  }
+});
+
+test('Anonymous GitHub mode asks for no identities and keeps the exact totals', async t => {
+  const calls: Variables[] = [];
+  t.mock.method(globalThis, 'fetch', githubApi(calls));
+  const named = await githubSupport('mock-github', true);
+  calls.length = 0;
+  const result = await githubSupport('mock-github', false);
+  // Every request is a totals request; the monthly one does not even ask for records.
+  assert.ok(calls.length > 0 && calls.every(v => v.totals), JSON.stringify(calls));
+  assert.deepEqual(calls.filter(v => v.active).map(v => v.records), [false]);
+  // The mock returned logins anyway: none are used, and the monthly total is not double counted.
+  assert.deepEqual(result, {
+    monthly: { ...named.monthly, names: [] },
+    once: { ...named.once, names: [] },
+  });
+  assert.equal(result.monthly?.cents, 500);
+  assert.equal(result.once?.cents, 450);
+});
+
+test('Missing GitHub records fail closed instead of reporting a zero total', async t => {
+  const api = githubApi([]);
+  t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
+    const json = await (await api(url, init)).json();
+    delete json.data.organization.records;
+    return Response.json(json);
+  });
+  for (const names of [true, false]) await assert.rejects(githubSupport('mock-github', names), /Incomplete GitHub sponsorship records/);
+});
+
+test('Mixed settings: GitHub names shown, Patreon anonymous without reading its name list', async t => {
+  const once = { cents: 2500, currency: 'EUR', date: '2026-03-10' };
+  const env: NodeJS.ProcessEnv = {
+    GITHUB_TOKEN: 'mock-github', PATREON_ACCESS_TOKEN: 'mock-patreon', PATREON_CAMPAIGN_ID: '123', CF_PAGES_BRANCH: 'main',
+    SHOW_GITHUB_SPONSOR_NAMES: 'true', SHOW_PATREON_SPONSOR_NAMES: 'false',
+    // Invalid on purpose: anonymous mode must not parse it, so no warning appears.
+    PATREON_PUBLIC_NAMES: '{not json',
+    // Names are ignored, even ones that would fail validation.
+    PATREON_ONE_TIME: JSON.stringify({ ...once, names: ['Someone', 'private@example.org'] }),
+  };
+  t.mock.property(process, 'env', env);
+  const warn = t.mock.method(console, 'warn', () => {});
+  const github = githubApi([]);
+  t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
+    if (url.startsWith('https://api.github.com/')) return github(url, init);
+    if (!url.includes('/members')) return Response.json(campaign);
+    return Response.json({ data: [member('approved'), member('annual', { pledge_cadence: 12, will_pay_amount_cents: 12000 })] });
+  });
+  const data = await (await fresh('mixed')).getSupport();
+  assert.deepEqual(data.github.monthly?.names, ['monthly']);
+  assert.deepEqual(data.github.once?.names, ['once']);
+  assert.deepEqual(data.patreon.monthly, { cents: 1500, currency: 'EUR', names: [], date: data.patreon.monthly?.date });
+  assert.deepEqual(data.patreon.once, { ...once, names: [] });
+  assert.equal(warn.mock.callCount(), 0);
+
+  // Names may be omitted from one-time data in either mode.
+  env.PATREON_ONE_TIME = JSON.stringify(once);
+  env.SHOW_PATREON_SPONSOR_NAMES = 'true';
+  env.PATREON_PUBLIC_NAMES = JSON.stringify({ approved: 'Approved Alias' });
+  const named = await (await fresh('mixed-named')).getSupport();
+  assert.deepEqual(named.patreon.once, { ...once, names: [] });
+  assert.deepEqual(named.patreon.monthly?.names, ['Approved Alias']);
+});
+
+test('The committed preview snapshot has amounts but no names', () => {
+  for (const report of Object.values(snapshot).flatMap(Object.values)) {
+    assert.ok(report.cents > 0);
+    assert.deepEqual(report.names, []);
+  }
+});
+
+test('Names in fallback data never leak while names are off', async t => {
+  const reports: { names: string[] }[] = [snapshot.github.monthly, snapshot.github.once, snapshot.patreon.monthly];
+  const expected = reports.map(report => ({ ...report }));
+  const originals = reports.map(report => report.names);
+  // The module shares this snapshot object, so synthetic names here reach its fallback path.
+  for (const report of reports) report.names = ['Synthetic Sponsor'];
+  t.after(() => reports.forEach((report, i) => (report.names = originals[i])));
+  t.mock.property(process, 'env', { CF_PAGES_BRANCH: 'feat/preview', SHOW_GITHUB_SPONSOR_NAMES: 'false', SHOW_PATREON_SPONSOR_NAMES: 'false' });
+  const { github, patreon } = await (await fresh('fallback-names')).getSupport();
+  assert.deepEqual([github.monthly, github.once, patreon.monthly], expected);
 });
