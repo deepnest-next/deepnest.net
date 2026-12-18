@@ -1,5 +1,6 @@
 import { z } from 'astro/zod';
 import { Marked } from 'marked';
+import snapshot from './preview-release.json' with { type: 'json' };
 
 const REPO = 'deepnest-next/deepnest';
 const API = `https://api.github.com/repos/${REPO}/releases?per_page=100`;
@@ -64,11 +65,6 @@ export function pickRelease(json: unknown): Release {
 }
 
 async function fetchRelease(): Promise<Release> {
-  // Keep this review build on the 16 public assets verified against the live website.
-  if (process.env.CF_PAGES_BRANCH === 'preview/astro-docs') {
-    const snapshot = await import('./public-release.json', { with: { type: 'json' } });
-    return pickRelease([snapshot.default]);
-  }
   const token = process.env.GITHUB_TOKEN;
   const res = await fetch(API, {
     headers: {
@@ -77,14 +73,20 @@ async function fetchRelease(): Promise<Release> {
       ...(token && { Authorization: `Bearer ${token}` }),
     },
     signal: AbortSignal.timeout(15_000),
-  }).catch((err: unknown) => {
-    throw new Error(`GitHub releases request failed (${API}): ${err instanceof Error ? err.message : err}`);
-  });
-  if (!res.ok) {
-    const message = await res.json().then((b) => b?.message, () => '');
-    throw new Error(`GitHub releases request failed (${API}): HTTP ${res.status} ${res.statusText} ${message ?? ''}`.trim());
-  }
-  return pickRelease(await res.json());
+  }).catch((err: unknown) => (err instanceof Error ? err : new Error(String(err))));
+  if (res instanceof Response && res.ok) return pickRelease(await res.json());
+
+  const reason =
+    res instanceof Response
+      ? `HTTP ${res.status} ${res.statusText} ${await res.json().then((b) => b?.message ?? '', () => '')}`.trim()
+      : res.message;
+  const message = `GitHub releases request failed (${API}): ${reason}`;
+  // Only an unreachable or refusing GitHub may fall back, and only in Cloudflare preview builds; bad data never does.
+  const outage = !(res instanceof Response) || [401, 403, 429].includes(res.status) || res.status >= 500;
+  const branch = process.env.CF_PAGES_BRANCH;
+  if (!outage || !branch || branch === 'main') throw new Error(message);
+  console.warn(`${message}. Preview build of ${branch}: using the reviewed snapshot ${snapshot.tag_name}.`);
+  return pickRelease([snapshot]);
 }
 
 let cached: Promise<Release> | undefined;

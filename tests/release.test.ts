@@ -96,7 +96,12 @@ test('appNotifications reproduces the live Eleventy payload', () => {
 
 test('getRelease sends the token, caches one request per build and reports failures without the token', async (t) => {
   const token = 'test-token-not-a-real-secret';
-  t.after(() => delete process.env.GITHUB_TOKEN);
+  const branch = process.env.CF_PAGES_BRANCH;
+  delete process.env.CF_PAGES_BRANCH; // local build: every failure is fatal
+  t.after(() => {
+    delete process.env.GITHUB_TOKEN;
+    if (branch !== undefined) process.env.CF_PAGES_BRANCH = branch;
+  });
   process.env.GITHUB_TOKEN = token;
 
   const ok = t.mock.method(globalThis, 'fetch', async () => Response.json(releases));
@@ -127,4 +132,80 @@ test('getRelease sends the token, caches one request per build and reports failu
   });
   const timeout = await fresh('timeout');
   await assert.rejects(timeout.getRelease(), /GitHub releases request failed .*timeout/);
+});
+
+test('getRelease falls back to the reviewed snapshot only for GitHub outages in Cloudflare preview builds', async (t) => {
+  const token = 'test-token-not-a-real-secret';
+  const saved = { GITHUB_TOKEN: process.env.GITHUB_TOKEN, CF_PAGES_BRANCH: process.env.CF_PAGES_BRANCH };
+  t.after(() => {
+    for (const [key, value] of Object.entries(saved)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  });
+  process.env.GITHUB_TOKEN = token;
+
+  const timeout = async () => {
+    throw new DOMException('The operation was aborted due to timeout', 'TimeoutError');
+  };
+  const status = (code: number) => async () => Response.json({ message: 'GitHub said no' }, { status: code });
+  const body = (json: unknown) => async () => Response.json(json);
+  const invalid = clone();
+  invalid.find((r) => r.tag_name === 'v1.5.6').assets[0].browser_download_url = 'https://user:pass@github.com/evil.zip';
+
+  let n = 0;
+  const run = async (branch: string | undefined, fetchImpl: () => Promise<Response>) => {
+    if (branch === undefined) delete process.env.CF_PAGES_BRANCH;
+    else process.env.CF_PAGES_BRANCH = branch;
+    const fetchMock = t.mock.method(globalThis, 'fetch', fetchImpl);
+    const warn = t.mock.method(console, 'warn', () => {});
+    try {
+      const result: { release?: Release; error?: Error } = await (await fresh(`fallback-${n++}`)).getRelease().then(
+        (release) => ({ release }),
+        (error: Error) => ({ error }),
+      );
+      return { ...result, warnings: warn.mock.calls.map((c) => c.arguments.join(' ')) };
+    } finally {
+      fetchMock.mock.restore();
+      warn.mock.restore();
+    }
+  };
+
+  await t.test('preview build: timeout, 401, 403, 429 and 5xx use the snapshot with one clean warning', async () => {
+    for (const fetchImpl of [timeout, status(401), status(403), status(429), status(500), status(503)]) {
+      const { release, warnings } = await run('feat/astro-website', fetchImpl);
+      assert.equal(release?.tag_name, 'v1.5.6');
+      assert.equal(release?.assets.length, 16);
+      assert.equal(warnings.length, 1);
+      assert.match(warnings[0], /GitHub releases request failed .*snapshot v1\.5\.6/);
+      assert.ok(!warnings[0].includes(token), 'warning leaks the token');
+      assert.ok(!/authorization|bearer/i.test(warnings[0]), 'warning mentions credentials');
+    }
+  });
+
+  await t.test('main and local builds stay fatal', async () => {
+    for (const branch of ['main', undefined, '']) {
+      for (const fetchImpl of [timeout, status(403), status(503)]) {
+        const { error, warnings } = await run(branch, fetchImpl);
+        assert.match(error?.message ?? '', /GitHub releases request failed/);
+        assert.ok(!error?.message.includes(token));
+        assert.deepEqual(warnings, []);
+      }
+    }
+  });
+
+  await t.test('preview build: bad responses and malformed releases never fall back', async () => {
+    const cases: [() => Promise<Response>, RegExp][] = [
+      [status(404), /HTTP 404/],
+      [async () => new Response('<html>not json', { status: 200 }), /JSON/],
+      [body({ message: 'Not Found' }), /expected an array/],
+      [body(clone().filter((r) => r.prerelease || r.draft)), /no published stable release/],
+      [body(invalid), /browser_download_url/],
+    ];
+    for (const [fetchImpl, message] of cases) {
+      const { error, warnings } = await run('feat/astro-website', fetchImpl);
+      assert.match(error?.message ?? '', message);
+      assert.deepEqual(warnings, []);
+    }
+  });
 });
