@@ -16,10 +16,16 @@ const { meta } = JSON.parse(read('app_notifications.json'));
 assert.match(meta.version, /^\d+\.\d+\.\d+$/, 'The desktop app must receive only the stable version');
 let downloads;
 
-for (const lang of ['en', 'de']) {
+const logo = 'src="/img/logo_deepnest_new24_1.svg"';
+assert.ok(read('index.html').includes(logo));
+for (const lang of settings.languages) {
+  const catalog = JSON.parse(readFileSync(`src/locales/${lang}.json`, 'utf8'));
   const home = read(lang + '/index.html');
+  for (const other of settings.languages) {
+    assert.ok(home.includes(`hreflang="${other}"`), `Missing ${other} language link on /${lang}/`);
+  }
   assert.ok(home.includes('id="goto-download"') && home.includes('id="download-options"'));
-  const sponsorPath = lang === 'de' ? '/de/sponsoren/' : '/en/sponsoring/';
+  const sponsorPath = `/${lang}/${lang === 'de' ? 'sponsoren' : 'sponsoring'}/`;
   assert.ok(home.split('class="hero"')[1].split('</section>')[0].includes(`href="${sponsorPath}"`));
   const appeal = home.split('id="goto-download"')[1].split('id="download-options"')[0];
   assert.ok(appeal.includes('id="support-deepnest"'));
@@ -30,11 +36,13 @@ for (const lang of ['en', 'de']) {
   assert.match(prompt, /data-selected-file/);
   assert.match(prompt, /<button\b[^>]*data-close-prompt/);
   assert.match(prompt, /<a\b[^>]*data-continue-download/);
-  assert.ok(prompt.includes(lang === 'de' ? 'Kostenlos herunterladen' : 'Download for free'));
+  assert.ok(prompt.includes(catalog.donationPrompt.dialog.freeDownload.replaceAll('&', '&amp;')));
   const files = [...home.matchAll(/<tr[^>]*data-channel="(stable|beta)"[^>]*>(.*?)<\/tr>/gs)].map(([, channel, row]) => {
     const [, version, file] = row.match(/href="https:\/\/github\.com\/deepnest-next\/deepnest\/releases\/download\/v?([^/]+)\/([^"]+)"/) ?? [];
     assert.ok(file, 'Every asset needs a GitHub download link');
     assert.match(row, /<a\b[^>]*data-download-file="[^"]+"/, 'Every file opens the voluntary donation prompt');
+    const accessibleFile = row.match(/<span class="sr-only"[^>]*>\s*([^<]+)<\/span>/)?.[1];
+    assert.equal(accessibleFile, decodeURIComponent(file), 'The filename is available to screen readers');
     if (channel === 'stable') assert.equal(version, meta.version);
     else assert.match(version, /^\d+\.\d+\.\d+-beta(?:\.\d+)?$/);
     return { channel, version, file };
@@ -42,7 +50,7 @@ for (const lang of ['en', 'de']) {
   assert.ok(files.some(f => f.channel === 'stable'));
   const betas = new Set(files.filter(f => f.channel === 'beta').map(f => f.version));
   assert.equal(betas.size, Number(home.includes('id="tab-beta"')));
-  if (downloads) assert.deepEqual(files, downloads, 'Both languages must offer the same downloads');
+  if (downloads) assert.deepEqual(files, downloads, 'All languages must offer the same downloads');
   downloads = files;
   const supporters = read(sponsorPath.slice(1) + 'index.html');
   for (const url of ['https://github.com/sponsors/deepnest-next', 'https://www.patreon.com/c/deepnest_next']) {
@@ -56,7 +64,7 @@ for (const lang of ['en', 'de']) {
   if (donations) {
     const history = supporters.split('id="donation-history"')[1].split('</section>')[0];
     assert.doesNotMatch(history, /<a\b/);
-    assert.equal(history.includes(lang === 'de' ? 'Beispieldaten' : 'Example data'), donations.example);
+    assert.equal(history.includes('role="note"'), donations.example);
     const tables = [...history.matchAll(/<table\b[^>]*>(.*?)<\/table>/gs)];
     assert.equal(tables.length, donations.history.length);
     for (const [i, { currency, months, total }] of donations.history.entries()) {
@@ -78,6 +86,8 @@ for (const lang of ['en', 'de']) {
   assert.equal(existsSync(`_site/${lang}/feed/feed.xml`), settings.enableFeed);
   if (settings.enableFeed) {
     const feed = read(`${lang}/feed/feed.xml`);
+    const sheet = read(`${lang}/feed/pretty-atom-feed.xsl`);
+    assert.ok(sheet.includes(`lang="${lang}"`) && sheet.includes('https://aboutfeeds.com'));
     for (const path of sitemap.filter(path => path.startsWith(`/${lang}/blog/`) && path !== `/${lang}/blog/`)) {
       assert.ok(feed.includes(path), `Missing post in feed: ${path}`);
     }
@@ -86,6 +96,11 @@ for (const lang of ['en', 'de']) {
 
 for (const path of pages) {
   const html = read(path.slice(1) + 'index.html');
+  if (path !== '/') {
+    for (const tag of ['header', 'footer']) {
+      assert.ok(html.split('<' + tag)[1].split('</' + tag + '>')[0].includes(logo), `Missing logo in ${tag} on ${path}`);
+    }
+  }
   if (!docs) assert.ok(!html.includes('/docs/'), `Unexpected docs link on ${path}`);
   for (const [, href] of html.matchAll(/(?:href|src)="((?:\/|#)[^"]*)"/g)) {
     const { pathname, hash } = new URL(href, 'https://test.local' + path);

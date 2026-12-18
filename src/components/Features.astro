@@ -1,19 +1,17 @@
 ---
-import type { Lang } from '../lib/site';
+import { translate } from '../lib/i18n';
+import { legacyId, type Lang } from '../lib/site';
 
 interface Props { lang: Lang }
-const de = Astro.props.lang === 'de';
-const features = de ? [
-  ['optimale-materialnutzung', 'Automatisch verschachteln', 'Die Software dreht und verschiebt Teile, bis möglichst viele auf eine Platte passen. Auch Aussparungen werden genutzt.'],
-  ['zeit-und-kostensparend', 'Gemeinsame Schnittlinien', 'Liegen zwei Kanten aufeinander, kann der Laser sie in einem Durchgang schneiden. Das spart Zeit und reduziert den Wärmeeintrag.'],
-  ['vielseitige-formate', 'SVG und DXF', 'Importiere deine Zeichnungen, lege Stückzahlen fest und exportiere die Anordnung für deine Schneidesoftware.'],
-] : [
-  ['optimal-material-utilization', 'Automatic nesting', 'Fit more parts on each sheet by rotating shapes and placing smaller pieces inside larger cutouts.'],
-  ['saves-time-and-money', 'Common-line cutting', 'Merge shared edges into a single cut to save machine time and reduce heat buildup.'],
-  ['versatile-formats', 'SVG & DXF support', 'Import drawings, set quantities and export a nested layout for your cutting software.'],
-];
+const { lang } = Astro.props;
+const t = translate(lang);
+const features = [
+  [legacyId(lang, 'optimal-material-utilization'), t('features.nesting.title'), t('features.nesting.copy')],
+  [legacyId(lang, 'saves-time-and-money'), t('features.commonLine.title'), t('features.commonLine.copy')],
+  [legacyId(lang, 'versatile-formats'), t('features.formats.title'), t('features.formats.copy')],
+] as const;
 ---
-<section id="features" class="container" aria-label={de ? 'Funktionen' : 'Features'}>
+<section id="features" class="container" aria-label={t('common.features')}>
   {features.map(([id, title, copy], i) => (
     <div class="feature">
       <svg width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="currentColor"

@@ -1,8 +1,7 @@
 import settings from '../../config.page.json';
 
-export type Lang = 'en' | 'de';
-export const languages = settings.languages as Lang[];
-export const defaultLanguage = settings.defaultLanguage as Lang;
+export const { languages, defaultLanguage } = settings;
+export type Lang = (typeof languages)[number];
 export const docsEnabled = import.meta.env.ENABLE_DOCS === undefined
   ? settings.enableDocs
   : import.meta.env.ENABLE_DOCS === 'true';
@@ -12,34 +11,56 @@ export const githubSponsors = 'https://github.com/sponsors/deepnest-next';
 export const patreon = 'https://www.patreon.com/c/deepnest_next';
 export const discord = 'https://discord.gg/z8CjG94PYk';
 
-export const routes = {
-  en: { sponsors: 'sponsoring', imprint: 'legal-notice', privacy: 'privacy' },
-  de: { sponsors: 'sponsoren', imprint: 'impressum', privacy: 'datenschutz' },
+// Keep published URLs and incoming links stable when translations change.
+const standardRoutes = { sponsors: 'sponsoring', imprint: 'legal-notice', privacy: 'privacy' };
+export type PageKey = keyof typeof standardRoutes;
+export const routes = Object.fromEntries(languages.map(lang => [lang, lang === 'de'
+  ? { sponsors: 'sponsoren', imprint: 'impressum', privacy: 'datenschutz' }
+  : standardRoutes]));
+
+export const legal = import.meta.glob<string>('/src/content/legal/*/*.html', { query: '?raw', import: 'default' });
+
+export function pagePath(lang: Lang, key: PageKey) {
+  if (key !== 'sponsors' && !(`/src/content/legal/${lang}/${key}.html` in legal)) return;
+  return `/${lang}/${routes[lang][key]}/`;
+}
+
+const germanAnchors: Record<string, string> = {
+  'for-plotters-laser-and-plasma-cutters-and-other-cnc-machines': 'fuer-plotter-laser-and-plasma-schneidemaschienen-sowie-andere-cnc-maschinen',
+  'optimal-material-utilization': 'optimale-materialnutzung',
+  'saves-time-and-money': 'zeit-und-kostensparend',
+  'versatile-formats': 'vielseitige-formate',
+  'intuitive-design': 'intuitives-design',
+  'powerful-algorithms': 'leistungsstarke-algorithmen',
+  'system-requirements': 'systemanforderungen',
+  'need-help': 'brauchen-sie-hilfe',
+  'regular-updates': 'regelmaessige-updates',
+  'our-supporters': 'unsere-sponsoren',
+  'the-importance-of-financial-support-for-open-source': 'die-bedeutung-finanzieller-unterstuetzung-fuer-open-source',
+  'current-sponsors': 'aktuelle-sponsoren',
+  'what-our-supporters-say': 'was-unsere-unterstuetzer-sagen',
+  'frequently-asked-questions': 'haeufig-gestellte-fragen',
+  'how-are-the-sponsorship-funds-used': 'wie-werden-die-sponsorengelder-verwendet',
+  'what-benefits-do-i-receive-as-a-sponsor': 'welche-vorteile-erhalte-ich-als-sponsor',
+  'can-i-also-make-a-one-time-donation': 'kann-ich-auch-einmalig-spenden',
+  'is-my-donation-tax-deductible': 'ist-meine-spende-steuerlich-absetzbar',
+  'privacy-policy': 'datenschutzerklaerung',
 };
 
-export const labels = {
-  en: {
-    language: 'English', home: 'Home', features: 'Features', screenshots: 'Screenshots', docs: 'Docs',
-    sponsors: 'Sponsors', download: 'Download', imprint: 'Legal notice', privacy: 'Privacy policy',
-    skip: 'Skip to content', menu: 'Menu', theme: 'Dark mode', switchLanguage: 'Change language',
-    edit: 'Edit on GitHub', contact: 'Contact', support: 'Get support', source: 'Source code',
-    description: 'Open-source 2D nesting software for laser cutters, plasma cutters, plotters and CNC machines.',
-  },
-  de: {
-    language: 'Deutsch', home: 'Startseite', features: 'Funktionen', screenshots: 'Screenshots', docs: 'Doku',
-    sponsors: 'Sponsoren', download: 'Download', imprint: 'Impressum', privacy: 'Datenschutz',
-    skip: 'Zum Inhalt', menu: 'Menü', theme: 'Dunkler Modus', switchLanguage: 'Sprache wechseln',
-    edit: 'Auf GitHub bearbeiten', contact: 'Kontakt', support: 'Hilfe erhalten', source: 'Quellcode',
-    description: 'Open-Source-Software für die 2D-Verschachtelung für Laser- und Plasmaschneider, Plotter und CNC-Maschinen.',
-  },
-};
+export function legacyId(lang: Lang, id: string) {
+  return lang === 'de' ? germanAnchors[id] ?? id : id;
+}
+
+export function localeFor(lang: Lang) {
+  return lang === 'en' ? 'en-GB' : lang === 'de' ? 'de-DE' : lang;
+}
 
 export function localePaths() {
   return languages.map(lang => ({ params: { lang }, props: { lang } }));
 }
 
 export function formattedDate(date: Date, lang: Lang) {
-  return date.toLocaleDateString(lang === 'en' ? 'en-GB' : 'de-DE', {
+  return date.toLocaleDateString(localeFor(lang), {
     dateStyle: 'long', timeZone: 'UTC',
   });
 }

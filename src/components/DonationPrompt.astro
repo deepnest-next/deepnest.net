@@ -1,33 +1,12 @@
 ---
 import Icon from './Icon.astro';
+import { translate } from '../lib/i18n';
 import { githubSponsors, patreon, routes, type Lang } from '../lib/site';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const de = lang === 'de';
+const t = translate(lang);
 const sponsorsUrl = `/${lang}/${routes[lang].sponsors}/`;
-
-const t = de ? {
-  bannerTitle: 'Hilft dir deepnest-next?',
-  bannerCopy: 'Du kannst die Entwicklung einmalig oder regelmäßig unterstützen.',
-  bannerCta: 'Jetzt spenden',
-  dialogTitle: 'Unterstütze deepnest-next',
-  dialogDesc: 'Mit einer freiwilligen Spende hilfst du uns, Fehler zu beheben und neue Funktionen zu entwickeln.',
-  newTab: 'öffnet in neuem Tab',
-  dialogHint: 'Die Spendenlinks öffnen sich in einem neuen Tab.',
-  freeDownload: 'Kostenlos herunterladen',
-  close: 'Schließen',
-} : {
-  bannerTitle: 'Is deepnest-next useful to you?',
-  bannerCopy: 'Help fund development with a one-time or recurring donation.',
-  bannerCta: 'Donate',
-  dialogTitle: 'Support deepnest-next',
-  dialogDesc: 'An optional donation helps us fix bugs and develop new features.',
-  newTab: 'opens in a new tab',
-  dialogHint: 'Donation links open in a new tab.',
-  freeDownload: 'Download for free',
-  close: 'Close',
-};
 
 const donationLinks = [
   { href: githubSponsors, icon: 'github' as const, size: 18, label: 'GitHub Sponsors' },
@@ -38,12 +17,12 @@ const donationLinks = [
   <div class="banner-body">
     <span class="heart"><Icon name="heart" size={18} /></span>
     <div>
-      <h3>{t.bannerTitle}</h3>
-      <p>{t.bannerCopy}</p>
+      <h3>{t('donationPrompt.banner.title')}</h3>
+      <p>{t('donationPrompt.banner.copy')}</p>
     </div>
   </div>
   <a class="button secondary small banner-cta" href={sponsorsUrl}>
-    {t.bannerCta} <Icon name="arrow" size={16} />
+    {t('donationPrompt.banner.cta')} <Icon name="arrow" size={16} />
   </a>
 </aside>
 
@@ -51,27 +30,27 @@ const donationLinks = [
   <div class="sheet">
     <div class="sheet-head">
       <span class="heart"><Icon name="heart" size={19} /></span>
-      <button type="button" class="icon-button close" data-close-prompt aria-label={t.close}>
+      <button type="button" class="icon-button close" data-close-prompt aria-label={t('common.close')}>
         <Icon name="close" size={20} />
       </button>
     </div>
-    <h2 id="donation-prompt-title">{t.dialogTitle}</h2>
-    <p id="donation-prompt-desc" class="desc">{t.dialogDesc}</p>
+    <h2 id="donation-prompt-title">{t('donationPrompt.dialog.title')}</h2>
+    <p id="donation-prompt-desc" class="desc">{t('donationPrompt.dialog.description')}</p>
     <div class="donate-links">
       {donationLinks.map(({ href, icon, size, label }) => (
         <a class="button secondary donate-link" href={href} target="_blank" rel="noopener noreferrer">
           <Icon name={icon} size={size} />
           <span>{label}</span>
           <Icon name="external" size={14} />
-          <span class="sr-only"> ({t.newTab})</span>
+          <span class="sr-only"> ({t('donationPrompt.dialog.newTab')})</span>
         </a>
       ))}
     </div>
-    <p class="hint">{t.dialogHint}</p>
+    <p class="hint">{t('donationPrompt.dialog.hint')}</p>
     <div class="download-box">
       <p class="file" data-selected-file></p>
       <a class="button continue" data-continue-download>
-        <Icon name="download" size={17} /> {t.freeDownload}
+        <Icon name="download" size={17} /> {t('donationPrompt.dialog.freeDownload')}
       </a>
     </div>
   </div>

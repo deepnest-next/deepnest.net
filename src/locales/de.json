@@ -1,0 +1,208 @@
+{
+  "common": {
+    "language": "Deutsch",
+    "home": "Startseite",
+    "features": "Funktionen",
+    "screenshots": "Screenshots",
+    "docs": "Doku",
+    "sponsors": "Sponsoren",
+    "download": "Download",
+    "imprint": "Impressum",
+    "privacy": "Datenschutz",
+    "skip": "Zum Inhalt",
+    "menu": "Menü",
+    "theme": "Dunkler Modus",
+    "switchLanguage": "Sprache wechseln",
+    "edit": "Auf GitHub bearbeiten",
+    "contact": "Kontakt",
+    "support": "Hilfe erhalten",
+    "source": "Quellcode",
+    "description": "Open-Source-Software für die 2D-Verschachtelung für Laser- und Plasmaschneider, Plotter und CNC-Maschinen.",
+    "blog": "Blog",
+    "close": "Schließen",
+    "moreLinks": "Weitere Links",
+    "privacyTitle": "Datenschutzerklärung"
+  },
+  "articles": {
+    "atomFeed": "Atom-Feed",
+    "guide": "Anleitung {{number}}",
+    "empty": "Noch keine Beiträge veröffentlicht.",
+    "documentation": "Dokumentation",
+    "blogDescription": "Tipps aus der Werkstatt, neue Versionen und Downloads für deepnest-next.",
+    "docsDescription": "Von der ersten Zeichnung bis zum fertigen Schnittplan mit deepnest-next.",
+    "onThisPage": "Auf dieser Seite",
+    "morePosts": "Weitere Beiträge",
+    "moreGuides": "Weitere Anleitungen"
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "description": "Diese Seite wurde verschoben oder existiert nicht mehr."
+  },
+  "feed": {
+    "title": "deepnest-next Blog",
+    "intro": "Dies ist ein Atom-Feed.",
+    "subscribe": "Zum Abonnieren kopierst du die Adresse dieser Seite in deinen Feedreader.",
+    "about": "Mehr über Feedreader und Abonnements erfährst du auf {{link}} (Englisch).",
+    "preview": "Feed-Vorschau",
+    "choose": "Wähle einen Beitrag, um ihn vollständig zu lesen.",
+    "visit": "Zum Blog",
+    "recent": "Neueste Beiträge",
+    "published": "Veröffentlicht am {{date}}"
+  },
+  "home": {
+    "title": "Open-Source-Software für 2D-Nesting",
+    "hero": {
+      "stableRelease": "Stabile Version",
+      "headingLead": "Besser schachteln.",
+      "headingAccent": "Weniger Verschnitt.",
+      "lead": "Mit deepnest-next platzierst du deine Teile automatisch und platzsparend auf einer Platte. Kostenlos und Open Source für Laser, Plasma, Plotter und CNC.",
+      "downloadCta": "Kostenlos laden",
+      "githubCta": "Auf GitHub",
+      "donate": "Spenden"
+    }
+  },
+  "features": {
+    "nesting": {
+      "title": "Automatisch verschachteln",
+      "copy": "Die Software dreht und verschiebt Teile, bis möglichst viele auf eine Platte passen. Auch Aussparungen werden genutzt."
+    },
+    "commonLine": {
+      "title": "Gemeinsame Schnittlinien",
+      "copy": "Liegen zwei Kanten aufeinander, kann der Laser sie in einem Durchgang schneiden. Das spart Zeit und reduziert den Wärmeeintrag."
+    },
+    "formats": {
+      "title": "SVG und DXF",
+      "copy": "Importiere deine Zeichnungen, lege Stückzahlen fest und exportiere die Anordnung für deine Schneidesoftware."
+    }
+  },
+  "gallery": {
+    "heading": "Von der Zeichnung zum Schnittplan",
+    "lead": "Wähle die Platte aus, gib die Stückzahlen ein und starte die Berechnung.",
+    "body": "deepnest-next vergleicht laufend neue Anordnungen. Sobald du mit dem Ergebnis zufrieden bist, stoppst du die Suche und exportierst den Schnittplan.",
+    "readDocs": "Zur Dokumentation",
+    "readBlog": "Zum Blog",
+    "enlarge": "Bild vergrößern",
+    "openInNewWindow": "In neuem Fenster öffnen",
+    "shots": {
+      "nestingResults": "Ergebnis mit 180 Teilen auf einer Platte",
+      "openDrawing": "Zeichnung öffnen",
+      "partsList": "Teileliste mit Stückzahlen und Plattenauswahl",
+      "settings": "Abstände, Drehungen und Einheiten",
+      "laserOptions": "Laseroptionen und Voreinstellungen"
+    }
+  },
+  "downloads": {
+    "releases": "Versionen",
+    "stableReleaseTagged": "Stabile Version · {{version}}",
+    "heading": "deepnest-next herunterladen",
+    "allReleases": "Alle Versionen",
+    "releaseChannel": "Veröffentlichungskanal",
+    "recommended": "Empfohlen",
+    "beta": "Beta",
+    "fileCount_one": "{{count}} Datei",
+    "fileCount_other": "{{count}} Dateien",
+    "stableMeta": "Stabile Version · {{files}}",
+    "betaMeta": "Testversion · {{files}}",
+    "operatingSystem": "Betriebssystem",
+    "allFiles": "Alle Dateien",
+    "releaseNotes": "Release-Hinweise",
+    "betaNoticeLead": "Testversion.",
+    "betaNoticeBody": "Vorschau kommender Änderungen. Nutze {{version}} für den Alltag.",
+    "updateMetadata": "Update-Metadaten",
+    "origins": "deepnest-next ist die Weiterentwicklung des {{project}}.",
+    "originalProject": "ursprünglichen Deepnest-Projekts",
+    "table": {
+      "caption": "deepnest-next {{version}} Downloads",
+      "file": "Datei",
+      "processor": "Prozessor",
+      "size": "Größe",
+      "downloads": "Downloads"
+    },
+    "requirements": {
+      "heading": "Systemanforderungen",
+      "os": "Windows 10+, macOS 10.14+ oder modernes Linux",
+      "cpu": "Quad-Core-Prozessor oder besser",
+      "ram": "Mindestens 4 GB RAM",
+      "disk": "500 MB freier Speicherplatz"
+    },
+    "help": {
+      "heading": "Brauchst du Hilfe?",
+      "body": "Stelle deine Fragen auf Discord oder melde Probleme auf GitHub."
+    }
+  },
+  "donationPrompt": {
+    "banner": {
+      "title": "Hilft dir deepnest-next?",
+      "copy": "Du kannst die Entwicklung einmalig oder regelmäßig unterstützen.",
+      "cta": "Jetzt spenden"
+    },
+    "dialog": {
+      "title": "Unterstütze deepnest-next",
+      "description": "Mit einer freiwilligen Spende hilfst du uns, Fehler zu beheben und neue Funktionen zu entwickeln.",
+      "newTab": "öffnet in neuem Tab",
+      "hint": "Die Spendenlinks öffnen sich in einem neuen Tab.",
+      "freeDownload": "Kostenlos herunterladen"
+    }
+  },
+  "sponsors": {
+    "title": "Unterstütze deepnest-next",
+    "lead": "Danke an alle, die deepnest-next unterstützen. Mit euren Beiträgen können wir Fehler beheben, neue Funktionen entwickeln und die Software für alle kostenlos anbieten.",
+    "mainSponsor": "Hauptsponsor",
+    "quotesTitle": "Was unsere Unterstützer sagen",
+    "quotes": {
+      "maria": {
+        "text": "„deepnest hat unsere Materialkosten um 25% reduziert und unsere Effizienz erheblich verbessert. Es ist eine Freude, ein solches Projekt zu unterstützen.“",
+        "author": "Maria Schmidt, Produktionsleitung"
+      },
+      "thomas": {
+        "text": "„Als Teil der Open-Source-Gemeinschaft fühlt es sich gut an, zu Projekten beizutragen, die einen echten Unterschied in der Fertigungsindustrie machen.“",
+        "author": "Thomas Weber, Hobbyist & Tischler"
+      }
+    },
+    "faqTitle": "Häufig gestellte Fragen",
+    "faq": {
+      "funds": {
+        "question": "Wie werden die Sponsorengelder verwendet?",
+        "answer": "Damit bezahlen wir die Entwicklung neuer Funktionen, Fehlerbehebungen, den Betrieb der Server und die Arbeit an Anleitungen und Dokumentation."
+      },
+      "benefits": {
+        "question": "Welche Vorteile erhalte ich als Sponsor?",
+        "answer": "Je nach Stufe nennen wir dich auf der Website, geben dir frühen Zugang zu neuen Funktionen oder bieten direkten Support. Auf höheren Stufen kannst du auch an der Planung mitwirken."
+      },
+      "oneTime": {
+        "question": "Kann ich auch einmalig spenden?",
+        "answer": "Auf GitHub Sponsors kannst du eine einmalige Spende wählen. Auf Patreon sind Einzelzahlungen bei entsprechend gekennzeichneten Beiträgen möglich."
+      },
+      "tax": {
+        "question": "Ist meine Spende steuerlich absetzbar?",
+        "answer": "Bitte kläre mit deiner Steuerberatung, ob du deinen Beitrag absetzen kannst."
+      }
+    },
+    "contact": "Bei Fragen schreib uns"
+  },
+  "supporters": {
+    "title": "Danke für eure Unterstützung",
+    "monthly": "Monatliche Unterstützung",
+    "once": "Erfasste Einmalspenden",
+    "unavailable": "Noch keine Daten",
+    "estimate": "Schätzung nach Gebühren",
+    "asOf": "Stand {{date}}",
+    "note": "Die Beträge oben enthalten auch anonyme Beiträge. Sie sind vor Abzug der Gebühren angegeben, außer bei Schätzungen.",
+    "namesNote": "Wir nennen nur öffentliche GitHub-Namen und freigegebene Patreon-Namen."
+  },
+  "history": {
+    "heading": "Spendenverlauf",
+    "intro": "Einmalige und regelmäßige Spenden nach Abzug von Gebühren und Erstattungen.",
+    "exampleLead": "Beispieldaten",
+    "exampleBody": "Alle Beträge in diesem Abschnitt sind frei erfunden.",
+    "empty": "Noch keine bestätigten Spendeneingänge vorhanden.",
+    "netReceived": "Netto erhalten ({{currency}})",
+    "caption": "Monatliche Netto-Spenden in {{currency}}",
+    "period_one": "{{count}} erfasster Monat ({{range}})",
+    "period_other": "{{count}} erfasste Monate ({{range}})",
+    "month": "Monat",
+    "total": "Gesamt",
+    "missing": "Keine Angabe",
+    "note": "Ein Strich (—) steht für fehlende Angaben. Die Summe umfasst nur die erfassten Beträge."
+  }
+}

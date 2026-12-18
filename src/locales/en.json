@@ -1,0 +1,208 @@
+{
+  "common": {
+    "language": "English",
+    "home": "Home",
+    "features": "Features",
+    "screenshots": "Screenshots",
+    "docs": "Docs",
+    "sponsors": "Sponsors",
+    "download": "Download",
+    "imprint": "Legal notice",
+    "privacy": "Privacy policy",
+    "skip": "Skip to content",
+    "menu": "Menu",
+    "theme": "Dark mode",
+    "switchLanguage": "Change language",
+    "edit": "Edit on GitHub",
+    "contact": "Contact",
+    "support": "Get support",
+    "source": "Source code",
+    "description": "Open-source 2D nesting software for laser cutters, plasma cutters, plotters and CNC machines.",
+    "blog": "Blog",
+    "close": "Close",
+    "moreLinks": "More links",
+    "privacyTitle": "Privacy policy"
+  },
+  "articles": {
+    "atomFeed": "Atom feed",
+    "guide": "Guide {{number}}",
+    "empty": "No articles published yet.",
+    "documentation": "Documentation",
+    "blogDescription": "Workshop tips, releases and downloads for deepnest-next.",
+    "docsDescription": "Go from your first drawing to a finished cutting layout with deepnest-next.",
+    "onThisPage": "On this page",
+    "morePosts": "More posts",
+    "moreGuides": "More guides"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "This page has moved or no longer exists."
+  },
+  "feed": {
+    "title": "deepnest-next Blog",
+    "intro": "This is a web feed, also known as an RSS or Atom feed.",
+    "subscribe": "Subscribe by copying the URL from the address bar into your newsreader.",
+    "about": "Visit {{link}} to get started with newsreaders and subscribing. It’s free.",
+    "preview": "Web Feed Preview",
+    "choose": "Choose an article to read the full post.",
+    "visit": "Visit Website",
+    "recent": "Recent Items",
+    "published": "Published on {{date}}"
+  },
+  "home": {
+    "title": "Open-source 2D nesting software",
+    "hero": {
+      "stableRelease": "Stable release",
+      "headingLead": "Smarter nesting.",
+      "headingAccent": "Less waste.",
+      "lead": "Free, open-source 2D nesting software that fits more parts on every sheet. Built for laser cutters, plasma cutters, plotters and CNC machines.",
+      "downloadCta": "Download free",
+      "githubCta": "View on GitHub",
+      "donate": "Donate"
+    }
+  },
+  "features": {
+    "nesting": {
+      "title": "Automatic nesting",
+      "copy": "Fit more parts on each sheet by rotating shapes and placing smaller pieces inside larger cutouts."
+    },
+    "commonLine": {
+      "title": "Common-line cutting",
+      "copy": "Merge shared edges into a single cut to save machine time and reduce heat buildup."
+    },
+    "formats": {
+      "title": "SVG & DXF support",
+      "copy": "Import drawings, set quantities and export a nested layout for your cutting software."
+    }
+  },
+  "gallery": {
+    "heading": "From drawing to cutting layout",
+    "lead": "Choose your sheet, set part quantities and start nesting.",
+    "body": "deepnest-next keeps testing new arrangements as you work. Stop the search when the parts fit the way you want, then export the layout.",
+    "readDocs": "Read the docs",
+    "readBlog": "Read the blog",
+    "enlarge": "Enlarge screenshot",
+    "openInNewWindow": "Open in new window",
+    "shots": {
+      "nestingResults": "Nesting result with 180 parts on one sheet",
+      "openDrawing": "Opening a drawing",
+      "partsList": "Parts list with quantities and sheet selection",
+      "settings": "Spacing, rotations and units",
+      "laserOptions": "Laser options and presets"
+    }
+  },
+  "downloads": {
+    "releases": "Releases",
+    "stableReleaseTagged": "Stable release · {{version}}",
+    "heading": "Download deepnest-next",
+    "allReleases": "All releases",
+    "releaseChannel": "Release channel",
+    "recommended": "Recommended",
+    "beta": "Beta",
+    "fileCount_one": "{{count}} file",
+    "fileCount_other": "{{count}} files",
+    "stableMeta": "Stable release · {{files}}",
+    "betaMeta": "Test build · {{files}}",
+    "operatingSystem": "Operating system",
+    "allFiles": "All files",
+    "releaseNotes": "Release notes",
+    "betaNoticeLead": "Test build.",
+    "betaNoticeBody": "Preview of upcoming changes. Use {{version}} for regular work.",
+    "updateMetadata": "Update metadata",
+    "origins": "deepnest-next continues development of the {{project}}.",
+    "originalProject": "original Deepnest project",
+    "table": {
+      "caption": "deepnest-next {{version}} Downloads",
+      "file": "File",
+      "processor": "Processor",
+      "size": "Size",
+      "downloads": "Downloads"
+    },
+    "requirements": {
+      "heading": "System requirements",
+      "os": "Windows 10+, macOS 10.14+ or modern Linux",
+      "cpu": "Quad-core processor or better",
+      "ram": "4 GB of RAM or more",
+      "disk": "500 MB of free disk space"
+    },
+    "help": {
+      "heading": "Need help?",
+      "body": "Ask the community on Discord or report an issue on GitHub."
+    }
+  },
+  "donationPrompt": {
+    "banner": {
+      "title": "Is deepnest-next useful to you?",
+      "copy": "Help fund development with a one-time or recurring donation.",
+      "cta": "Donate"
+    },
+    "dialog": {
+      "title": "Support deepnest-next",
+      "description": "An optional donation helps us fix bugs and develop new features.",
+      "newTab": "opens in a new tab",
+      "hint": "Donation links open in a new tab.",
+      "freeDownload": "Download for free"
+    }
+  },
+  "sponsors": {
+    "title": "Support deepnest-next",
+    "lead": "Thank you to everyone who supports deepnest-next. Your contributions help us fix bugs, develop new features and keep the software free for everyone.",
+    "mainSponsor": "Main sponsor",
+    "quotesTitle": "What our supporters say",
+    "quotes": {
+      "maria": {
+        "text": "“deepnest has reduced our material costs by 25% and significantly improved our efficiency. It's a pleasure to support such a project.”",
+        "author": "Maria Schmidt, Production Manager"
+      },
+      "thomas": {
+        "text": "“As part of the open source community, it feels good to contribute to projects that make a real difference in the manufacturing industry.”",
+        "author": "Thomas Weber, Hobbyist & Woodworker"
+      }
+    },
+    "faqTitle": "Frequently asked questions",
+    "faq": {
+      "funds": {
+        "question": "How are the sponsorship funds used?",
+        "answer": "Contributions pay for new features, bug fixes, servers, documentation and learning materials."
+      },
+      "benefits": {
+        "question": "What benefits do I receive as a sponsor?",
+        "answer": "Depending on the tier, we can feature you on the website, offer early access to new features or provide direct support. Higher tiers can also help shape the roadmap."
+      },
+      "oneTime": {
+        "question": "Can I also make a one-time donation?",
+        "answer": "Choose a one-time donation on GitHub Sponsors. On Patreon you can pay once for posts where a purchase option is available."
+      },
+      "tax": {
+        "question": "Is my donation tax-deductible?",
+        "answer": "Please ask your tax advisor whether you can deduct your contribution."
+      }
+    },
+    "contact": "Contact us with questions"
+  },
+  "supporters": {
+    "title": "Thank you to our supporters",
+    "monthly": "Monthly support",
+    "once": "One-time donations to date",
+    "unavailable": "Data unavailable",
+    "estimate": "Estimate after fees",
+    "asOf": "As of {{date}}",
+    "note": "The figures above include anonymous contributions and are before fees unless marked as estimates.",
+    "namesNote": "We only list public GitHub handles and Patreon names shared with permission."
+  },
+  "history": {
+    "heading": "Donation history",
+    "intro": "One-time and recurring donations after fees and refunds.",
+    "exampleLead": "Example data",
+    "exampleBody": "All figures in this section are made up for demonstration.",
+    "empty": "No confirmed donation receipts available yet.",
+    "netReceived": "Net received ({{currency}})",
+    "caption": "Monthly net donations in {{currency}}",
+    "period_one": "{{count}} reported month ({{range}})",
+    "period_other": "{{count}} reported months ({{range}})",
+    "month": "Month",
+    "total": "Total",
+    "missing": "No data",
+    "note": "A dash (—) marks missing data. Totals include only reported amounts."
+  }
+}
