@@ -6,6 +6,7 @@
   "repository": "https://github.com/deepnest-next/deepnest.net.git",
   "author": "Josef Froehle <github@josef-froehle.de>",
   "license": "AGPL-3.0-only",
+  "packageManager": "yarn@1.22.22",
   "private": true,
   "scripts": {
     "dev": "astro dev",
