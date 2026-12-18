@@ -11,18 +11,18 @@ function xml(value: string) {
 export const GET: APIRoute = async ({ props, site, url }) => {
   const lang = props.lang as Lang;
   const entries = await posts(lang);
-  const blog = new URL(`/${lang}/blog/`, site);
+  const blog = new URL(`/${lang}/blog/`, import.meta.env.DEV ? url.origin : site);
   const feed = `<?xml version="1.0" encoding="utf-8"?>
 <?xml-stylesheet type="text/xsl" href="pretty-atom-feed.xsl"?>
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="${lang}">
   <title>deepnest-next Blog</title>
   <id>${blog}</id>
   <link href="${blog}"/>
-  <link href="${new URL(url.pathname, site)}" rel="self"/>
+  <link href="${new URL(url.pathname, blog)}" rel="self"/>
   <author><name>deepnest-next</name></author>
   <updated>${(entries[0]?.data.date ?? new Date()).toISOString()}</updated>
   ${entries.map(entry => {
-    const href = xml(new URL(articlePath(entry), site).href);
+    const href = xml(new URL(articlePath(entry), blog).href);
     return `<entry>
     <title>${xml(entry.data.title)}</title>
     <id>${href}</id>

@@ -1,6 +1,6 @@
 # deepnest.net
 
-Astro generates a static site in `_site/`. Use Node 24 (see `.nvmrc`) and Yarn Classic.
+Astro generates a static site in `_site/`. Use Node 24 (see `.nvmrc`) and Yarn Classic 1.22.22.
 
 ```sh
 yarn install --frozen-lockfile
@@ -25,7 +25,7 @@ draft: true
 
 Remove `draft: true` to publish on the next build after the given date (UTC). Each language has its own Atom feed at `/<lang>/feed/feed.xml`. Set `enableFeed` to `false` in `config.page.json` to omit the feeds.
 
-Guides live under `src/content/docs/{en,de}/`. Use `title`, `description`, and an integer `order` in the frontmatter. Guides also support `draft: true`. Set `enableDocs` in `config.page.json` and rebuild. The build variable `ENABLE_DOCS=true` or `ENABLE_DOCS=false` overrides that setting. With docs off, the build omits the routes, navigation links and sitemap entries. Restart the dev server after changing the environment.
+Guides live under `src/content/docs/{en,de}/`. Use `title`, `description`, and an integer `order` in the frontmatter. Guides also support `draft: true`. Documentation is off by default. Change `enableDocs` to `true` in `config.page.json` and rebuild, or run `ENABLE_DOCS=true yarn dev` for a local preview. The build variable `ENABLE_DOCS=true` or `ENABLE_DOCS=false` overrides the file. With docs off, the build omits the routes, navigation links and sitemap entries. Restart the dev server after changing the environment.
 
 ## Verify the build
 
@@ -40,7 +40,9 @@ The last two commands each build the site and check the generated pages, interna
 
 ## Releases and app notifications
 
-The build reads the latest published stable release from [deepnest-next/deepnest](https://github.com/deepnest-next/deepnest/releases) once. A failed request or invalid download data stops the build. Both languages and `/app_notifications.json` use that release.
+The build reads the latest published stable release from [deepnest-next/deepnest](https://github.com/deepnest-next/deepnest/releases) once. Both languages and `/app_notifications.json` use that release. Local and production builds stop if GitHub is unavailable. Invalid release data stops any build.
+
+On Cloudflare preview branches only, a network, authentication, rate-limit or server error can trigger a warning and load [the reviewed release snapshot](src/lib/preview-release.json). The preview's version and download counts may then be older than GitHub's. Refresh the snapshot from a published, stable release when changing release fixtures. Keep only the public fields that the release validator consumes.
 
 Keep app announcements in `content/notifications/`. Copy an existing entry and give it a unique filename in `YYYY-MM-DD-<id>.md` format. The app ID comes from the filename without the date prefix. Keep existing filenames stable to avoid showing an announcement again.
 

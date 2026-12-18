@@ -30,6 +30,7 @@ const other = lang === 'en' ? 'de' : 'en';
           {name}
         </a>
       ))}
+      <a class="compact-download" href={home + '#goto-download'}>{t.download}</a>
     </nav>
     <div class="tools">
       <details id="locale">
@@ -136,7 +137,7 @@ const other = lang === 'en' ? 'de' : 'en';
   .languages :is(a, span) { padding: .6rem .8rem; border-radius: .4rem; display: flex; align-items: center; justify-content: space-between; }
   .languages span { color: var(--accent); font-weight: 650; }
   .languages a:hover { background: var(--tint); }
-  #menu, [aria-expanded=false] :global(svg:last-child), [aria-expanded=true] :global(svg:first-child),
+  #menu, .compact-download, [aria-expanded=false] :global(svg:last-child), [aria-expanded=true] :global(svg:first-child),
   [aria-pressed=false] :global(svg:last-child), [aria-pressed=true] :global(svg:first-child) { display: none; }
   @media (max-width: 1120px) {
     :global(.js) #menu { display: inline-flex; }
@@ -159,6 +160,7 @@ const other = lang === 'en' ? 'de' : 'en';
   }
   @media (max-width: 375px) {
     .tools .button { display: none; }
+    .compact-download { display: block; }
     .icon-button { width: 38px; }
   }
 </style>

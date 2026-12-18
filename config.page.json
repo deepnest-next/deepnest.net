@@ -2,5 +2,5 @@
   "defaultLanguage": "en",
   "languages": ["en", "de"],
   "enableFeed": true,
-  "enableDocs": true
+  "enableDocs": false
 }
