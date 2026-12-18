@@ -1,0 +1,269 @@
+---
+import type { CurrencyHistory } from '../lib/donation-history';
+import type { Lang } from '../lib/site';
+
+interface Props {
+  lang: Lang;
+  history: CurrencyHistory[];
+  example?: boolean;
+}
+
+const { lang, history, example = false } = Astro.props;
+const de = lang === 'de';
+const locale = de ? 'de-DE' : 'en-GB';
+const providers = [
+  { key: 'github', label: 'GitHub' },
+  { key: 'patreon', label: 'Patreon' },
+] as const;
+
+const longMonth = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const shortMonth = new Intl.DateTimeFormat(locale, { month: 'short', year: 'numeric', timeZone: 'UTC' });
+const numberFormat = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+function formatMonth(ym: string, style: 'long' | 'short') {
+  const date = new Date(`${ym}-01T00:00:00Z`);
+  return (style === 'long' ? longMonth : shortMonth).format(date);
+}
+
+function periodLabel(months: CurrencyHistory['months']) {
+  const count = months.length;
+  if (!count) return '';
+  const newest = months[0].month;
+  const oldest = months[count - 1].month;
+  if (count === 1) {
+    return de
+      ? `1 erfasster Monat (${formatMonth(newest, 'long')})`
+      : `1 reported month (${formatMonth(newest, 'long')})`;
+  }
+  const span = `${formatMonth(oldest, 'short')} – ${formatMonth(newest, 'short')}`;
+  return de
+    ? `${count} erfasste Monate (${span})`
+    : `${count} reported months (${span})`;
+}
+
+// Pass an exact decimal string so large integer cents never lose precision via float division.
+const centsLiteral = (cents: number) => `${cents}e-2` as Intl.StringNumericLiteral;
+const formatNumber = (cents: number) => numberFormat.format(centsLiteral(cents));
+const formatCurrency = (cents: number, currency: string) =>
+  new Intl.NumberFormat(locale, { style: 'currency', currency, currencyDisplay: 'code' })
+    .format(centsLiteral(cents));
+
+const t = de ? {
+  heading: 'Spendenverlauf',
+  intro: 'Einmalige und regelmäßige Spenden nach Abzug von Gebühren und Erstattungen.',
+  exampleLead: 'Beispieldaten',
+  exampleBody: 'Alle Beträge in diesem Abschnitt sind frei erfunden.',
+  empty: 'Noch keine bestätigten Spendeneingänge vorhanden.',
+  netReceived: (currency: string) => `Netto erhalten (${currency})`,
+  caption: (currency: string) => `Monatliche Netto-Spenden in ${currency}`,
+  month: 'Monat',
+  total: 'Gesamt',
+  missing: 'Keine Angabe',
+  note: 'Ein Strich (—) steht für fehlende Angaben. Die Summe umfasst nur die erfassten Beträge.',
+} : {
+  heading: 'Donation history',
+  intro: 'One-time and recurring donations after fees and refunds.',
+  exampleLead: 'Example data',
+  exampleBody: 'All figures in this section are made up for demonstration.',
+  empty: 'No confirmed donation receipts available yet.',
+  netReceived: (currency: string) => `Net received (${currency})`,
+  caption: (currency: string) => `Monthly net donations in ${currency}`,
+  month: 'Month',
+  total: 'Total',
+  missing: 'No data',
+  note: 'A dash (—) marks missing data. Totals include only reported amounts.',
+};
+---
+<section id="donation-history">
+  <h2>{t.heading}</h2>
+  <p class="intro">{t.intro}</p>
+
+  {example && (
+    <div class="example" role="note">
+      <p><strong>{t.exampleLead}</strong> · {t.exampleBody}</p>
+    </div>
+  )}
+
+  {history.length === 0 ? (
+    <p class="empty">{t.empty}</p>
+  ) : (
+    <>
+      <div class="currencies">
+        {history.map(({ currency, months, total }) => {
+          const headingId = `donation-history-${currency.toLowerCase()}`;
+          const period = periodLabel(months);
+          return (
+            <div class="currency">
+              <div class="summary">
+                <div>
+                  <h3 id={headingId}>{t.netReceived(currency)}</h3>
+                  {period && <p class="period">{period}</p>}
+                </div>
+                <strong class="grand-total">{formatCurrency(total.total, currency)}</strong>
+              </div>
+              <div class="table-wrap" role="region" aria-labelledby={headingId} tabindex="0">
+                <table>
+                  <caption class="sr-only">{t.caption(currency)}</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">{t.month}</th>
+                      {providers.map(({ label }) => <th scope="col" class="num">{label}</th>)}
+                      <th scope="col" class="num">{t.total}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {months.map(row => (
+                      <tr>
+                        <th scope="row">
+                          <time datetime={row.month}>
+                            <span class="m-long">{formatMonth(row.month, 'long')}</span>
+                            <span class="m-short">{formatMonth(row.month, 'short')}</span>
+                          </time>
+                        </th>
+                        {providers.map(({ key }) => {
+                          const value = row[key];
+                          return (
+                            <td class:list={['num', { missing: value === undefined }]}>
+                              {value === undefined
+                                ? <><span aria-hidden="true">—</span><span class="sr-only">{t.missing}</span></>
+                                : formatNumber(value)}
+                            </td>
+                          );
+                        })}
+                        <td class="num row-total">{formatNumber(row.total)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  <tfoot>
+                    <tr>
+                      <th scope="row">{t.total}</th>
+                      {providers.map(({ key }) => {
+                        const value = total[key];
+                        return (
+                          <td class:list={['num', { missing: value === undefined }]}>
+                            {value === undefined
+                              ? <><span aria-hidden="true">—</span><span class="sr-only">{t.missing}</span></>
+                              : formatNumber(value)}
+                          </td>
+                        );
+                      })}
+                      <td class="num">{formatNumber(total.total)}</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <p class="note">{t.note}</p>
+    </>
+  )}
+</section>
+
+<style>
+  #donation-history {
+    margin-bottom: var(--space);
+    --example-ink: #8a4b00;
+    --example-bg: #fff6e5;
+    --example-line: #edc784;
+  }
+  :global(:root[data-theme="dark"]) #donation-history {
+    --example-ink: #ffd080;
+    --example-bg: #261d0f;
+    --example-line: #664a1c;
+  }
+  h2 { font-size: clamp(1.7rem, 3vw, 2.45rem); }
+  .intro { margin-top: .6rem; max-width: 64ch; font-size: .95rem; color: var(--copy); text-wrap: pretty; }
+  .example {
+    margin-top: 1.15rem;
+    padding: .8rem 1.05rem;
+    border-radius: .65rem;
+    border: 1px solid var(--example-line);
+    border-left: 4px solid var(--example-ink);
+    background: var(--example-bg);
+    font-size: .92rem;
+  }
+  .example p { color: var(--ink); }
+  .example strong { color: var(--example-ink); }
+  .empty {
+    margin-top: 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: .85rem;
+    padding: clamp(1rem, 3vw, 1.75rem);
+    color: var(--copy);
+  }
+  .currencies { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; margin-block: 1.5rem 1rem; }
+  .currency {
+    min-width: 0;
+    border: 1px solid var(--line);
+    border-radius: .85rem;
+    padding: clamp(1rem, 3vw, 1.75rem);
+  }
+  .summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .4rem 1.5rem;
+    margin-bottom: 1.1rem;
+  }
+  h3 { margin: 0; }
+  .period { margin-top: .2rem; font-size: .9rem; color: var(--muted); }
+  .grand-total {
+    min-width: 0;
+    font-size: clamp(1.5rem, 4vw, 2rem);
+    font-weight: 720;
+    letter-spacing: -.04em;
+    line-height: 1.1;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-top: 1px solid var(--line);
+  }
+  .table-wrap:focus-visible { outline-offset: -3px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: .94rem;
+    color: var(--ink);
+  }
+  th, td { padding: .7rem .65rem; }
+  thead th {
+    font-size: .78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--muted);
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  tbody tr { border-bottom: 1px solid var(--line); }
+  tbody tr:hover { background: var(--panel); }
+  tbody th { font-weight: 500; white-space: nowrap; }
+  tfoot th { white-space: nowrap; }
+  .m-short { display: none; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .row-total { font-weight: 650; }
+  .missing { color: var(--muted); font-weight: 400; }
+  tfoot tr { background: var(--panel); border-top: 2px solid var(--line); }
+  tfoot th, tfoot td { font-weight: 700; color: var(--ink); }
+  tfoot td.missing { font-weight: 400; color: var(--muted); }
+  .note { font-size: .9rem; color: var(--copy); max-width: 68ch; text-wrap: pretty; }
+  @media (max-width: 480px) {
+    .currency { padding: .9rem .7rem; }
+    table { font-size: .84rem; }
+    th, td { padding: .55rem .28rem; }
+    thead th { font-size: .69rem; letter-spacing: .02em; }
+    tbody th { white-space: normal; line-height: 1.25; }
+    .m-long { display: none; }
+    .m-short { display: inline; }
+  }
+</style>

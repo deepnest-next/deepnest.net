@@ -1,4 +1,6 @@
 import { z } from 'astro/zod';
+import { groupDonationHistory } from './donation-history.ts';
+import exampleReceipts from './preview-donation-history.json' with { type: 'json' };
 import preview from './preview-support.json' with { type: 'json' };
 import settings from '../../config.page.json' with { type: 'json' };
 
@@ -202,4 +204,20 @@ async function loadSupport(): Promise<{ github: SupporterReport; patreon: Suppor
 let cached: ReturnType<typeof loadSupport> | undefined;
 export function getSupport() {
   return cached ??= loadSupport();
+}
+
+// Receipts are independent of current pledges, public estimates and one-time snapshots.
+export function getDonationHistory(env: NodeJS.ProcessEnv = process.env) {
+  const enabled = env.ENABLE_DONATION_HISTORY === undefined
+    ? settings.enableDonationHistory === true : env.ENABLE_DONATION_HISTORY === 'true';
+  if (!enabled) return;
+
+  const example = env.CF_PAGES_BRANCH === 'preview/donation-history';
+  try {
+    const records = example ? exampleReceipts : JSON.parse(env.DONATION_HISTORY || '[]');
+    return { example, history: groupDonationHistory(records) };
+  } catch {
+    console.warn('Donation history unavailable. Check DONATION_HISTORY for invalid or duplicate records.');
+    return { example, history: [] };
+  }
 }

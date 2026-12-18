@@ -1,10 +1,13 @@
 ---
 import Icon from './Icon.astro';
+import DonationHistory from './DonationHistory.astro';
 import Supporters from './Supporters.astro';
+import { getDonationHistory } from '../lib/sponsors';
 import type { Lang } from '../lib/site';
 
 interface Props { lang: Lang }
 const de = Astro.props.lang === 'de';
+const donations = getDonationHistory();
 const quotes = de ? [
   ['deepnest hat unsere Materialkosten um 25% reduziert und unsere Effizienz erheblich verbessert. Es ist eine Freude, ein solches Projekt zu unterstützen.', 'Maria Schmidt, Produktionsleitung'],
   ['Als Teil der Open-Source-Gemeinschaft fühlt es sich gut an, zu Projekten beizutragen, die einen echten Unterschied in der Fertigungsindustrie machen.', 'Thomas Weber, Hobbyist & Tischler'],
@@ -40,6 +43,7 @@ const questions = de ? [
 </div>
 <div class="container section">
   <Supporters lang={Astro.props.lang} />
+  {donations && <DonationHistory lang={Astro.props.lang} {...donations} />}
   <section class="sponsor" id={de ? 'aktuelle-sponsoren' : 'current-sponsors'}>
     <div>
       <p class="eyebrow">{de ? 'Hauptsponsor' : 'Main sponsor'}</p>

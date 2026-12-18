@@ -32,11 +32,12 @@ Guides live under `src/content/docs/{en,de}/`. Use `title`, `description`, and a
 ```sh
 yarn run check
 yarn test
+CF_PAGES_BRANCH=preview/donation-history ENABLE_DONATION_HISTORY=true yarn test:site
 ENABLE_DOCS=true yarn test:site
 ENABLE_DOCS=false yarn test:site
 ```
 
-The last two commands each build the site and check the generated pages, internal links, feeds, sitemap, and download version. Run `yarn build` to return to the configured default, then `yarn preview` to serve the static files.
+Each `test:site` command builds the site and checks the generated pages, donation settings, internal links, feeds, sitemap and download versions. Run `yarn build` to return to the configured default, then `yarn preview` to serve the static files.
 
 ## Releases and app notifications
 
@@ -91,13 +92,32 @@ PATREON_ONE_TIME='{"currency":"EUR","cents":1250,"date":"2026-06-30"}'
 
 In the Cloudflare dashboard use the JSON without the outer shell quotes. The optional `"names":["Example workshop"]` field is ignored while Patreon names are disabled. Include only aliases approved for publication. Never upload a raw export or commit identifiers, email addresses or individual transactions.
 
+### Monthly donation history
+
+The monthly breakdown and its total are off by default. Set `enableDonationHistory` to `true` in [config.page.json](config.page.json) and rebuild. The build variable `ENABLE_DONATION_HISTORY` overrides the file. Only `true` turns it on. The history is always anonymous, independently of the name settings above.
+
+Prepare one net amount per calendar month, platform and currency from the [GitHub Sponsors transaction export](https://docs.github.com/en/enterprise-cloud%40latest/sponsors/receiving-sponsorships-through-github-sponsors/viewing-your-sponsors-and-sponsorships) and [Patreon monthly earnings reports](https://support.patreon.com/hc/en-us/articles/50300672671245-Downloading-your-earnings-and-payout-reports). Include one-time and recurring donations after fees and refunds. Record annual payments in full in the month paid. Exclude unrelated sales. Current pledges, estimates and `PATREON_ONE_TIME` never feed this calculation.
+
+Store only the aggregated JSON array in `DONATION_HISTORY` in the private build environment. This example gives USD 20.50 for March. Omit the outer single quotes in the Cloudflare dashboard.
+
+```dotenv
+ENABLE_DONATION_HISTORY=true
+DONATION_HISTORY='[{"month":"2026-03","platform":"github","currency":"USD","cents":1200},{"month":"2026-03","platform":"patreon","currency":"USD","cents":850}]'
+```
+
+- Use signed integer cents and an uppercase currency code with two decimal places. Refunds can make a month negative. Enter `0` for a confirmed zero. Omit a missing figure to display a dash.
+- Replace the full array and rebuild after updates. Each currency has its own total over the reported months. Include the full history for an all-time total.
+- Missing data shows an empty state. A duplicate, future month (UTC), extra field or invalid value suppresses the entire history table. Never include personal data or raw exports.
+
+Only the dedicated [donation preview](PREVIEWS.md) on `preview/donation-history` uses labelled fictional figures in place of `DONATION_HISTORY`.
+
 ### Missing data
 
 If a source is absent or fails, other available figures still render. Unknown amounts are marked as unavailable. Only `yarn dev` and Cloudflare preview branches can use [the dated fallback](src/lib/preview-support.json). Keep its name lists empty, even when live names are enabled. The [public Patreon figure](https://members.deepnest.net/) is an [estimate after fees](https://support.patreon.com/hc/en-us/articles/47114923757197-Earnings-Insights). It is labelled separately and never added to gross pledges. No Patreon members or one-time purchases are inferred from that figure.
 
 ## Cloudflare Pages
 
-See [PREVIEWS.md](PREVIEWS.md) for the English and German preview URLs with documentation on and off.
+See [PREVIEWS.md](PREVIEWS.md) for the English and German feature, documentation and donation previews.
 
 Project `deepnest-net` runs `yarn build` and serves `_site/`. The production branch is `main`. Push a feature branch for a preview. The Cloudflare Pages check on the commit reports its deployment URL. The build uses `CF_PAGES_URL` for preview canonicals and feeds and `https://www.deepnest.net` for production. The consent script loads on the production domains only.
 

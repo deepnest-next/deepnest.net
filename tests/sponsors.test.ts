@@ -1,9 +1,41 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { githubSupport, patreonMonthly, showSponsorNames } from '../src/lib/sponsors.ts';
+import { getDonationHistory, githubSupport, patreonMonthly, showSponsorNames } from '../src/lib/sponsors.ts';
 import snapshot from '../src/lib/preview-support.json' with { type: 'json' };
 
 const fresh = (id: string): Promise<typeof import('../src/lib/sponsors.ts')> => import('../src/lib/sponsors.ts?' + id);
+
+test('Only an enabled history uses receipts, with examples restricted to the demo branch', () => {
+  const row = { month: '2025-11', platform: 'github', currency: 'USD', cents: 1234 };
+  const env = {
+    ENABLE_DONATION_HISTORY: 'true', DONATION_HISTORY: JSON.stringify([row]),
+    PATREON_ONE_TIME: '{"cents":100000,"currency":"USD","date":"2025-11-30"}',
+  };
+  for (const flag of ['false', '', '1', 'TRUE']) {
+    assert.equal(getDonationHistory({ ...env, ENABLE_DONATION_HISTORY: flag }), undefined);
+  }
+  for (const branch of ['main', 'feat/astro-website', 'preview/astro-docs']) {
+    const report = getDonationHistory({ ...env, CF_PAGES_BRANCH: branch });
+    assert.equal(report?.example, false);
+    assert.deepEqual(report?.history[0].total, { github: 1234, total: 1234 });
+    assert.deepEqual(getDonationHistory({ ENABLE_DONATION_HISTORY: 'true', CF_PAGES_BRANCH: branch })?.history, []);
+  }
+  const demo = getDonationHistory({ ...env, CF_PAGES_BRANCH: 'preview/donation-history' });
+  assert.equal(demo?.example, true);
+  assert.deepEqual(demo?.history[0].total, { github: 8250, patreon: 6700, total: 14950 });
+  assert.equal(getDonationHistory({ CF_PAGES_BRANCH: 'preview/donation-history', ENABLE_DONATION_HISTORY: 'false' }), undefined);
+});
+
+test('Malformed donation history never publishes partial amounts or logs the input', t => {
+  const logs = t.mock.method(console, 'warn', () => {});
+  const row = { month: '2025-11', platform: 'patreon', currency: 'EUR', cents: 200 };
+  for (const input of ['private-invalid-json', JSON.stringify([row, { ...row, name: 'private' }]), JSON.stringify([row, row])]) {
+    assert.equal(getDonationHistory({ ENABLE_DONATION_HISTORY: 'false', DONATION_HISTORY: input }), undefined);
+    assert.deepEqual(getDonationHistory({ ENABLE_DONATION_HISTORY: 'true', DONATION_HISTORY: input })?.history, []);
+  }
+  assert.equal(logs.mock.callCount(), 3);
+  assert.doesNotMatch(JSON.stringify(logs.mock.calls.map(c => c.arguments)), /private|patreon|2025-11/);
+});
 
 type Variables = { active: boolean; totals: boolean; records: boolean; after: string | null };
 

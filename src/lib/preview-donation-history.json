@@ -1,0 +1,11 @@
+[
+  { "month": "2026-03", "platform": "github",  "currency": "USD", "cents": 1850 },
+  { "month": "2026-04", "platform": "github",  "currency": "USD", "cents": 2400 },
+  { "month": "2026-04", "platform": "patreon", "currency": "USD", "cents": 800 },
+  { "month": "2026-05", "platform": "github",  "currency": "USD", "cents": 0 },
+  { "month": "2026-05", "platform": "patreon", "currency": "USD", "cents": 1750 },
+  { "month": "2026-06", "platform": "github",  "currency": "USD", "cents": 1200 },
+  { "month": "2026-06", "platform": "patreon", "currency": "USD", "cents": 2200 },
+  { "month": "2026-07", "platform": "github",  "currency": "USD", "cents": 2800 },
+  { "month": "2026-07", "platform": "patreon", "currency": "USD", "cents": 1950 }
+]
