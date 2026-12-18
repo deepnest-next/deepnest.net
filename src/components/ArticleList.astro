@@ -1,4 +1,5 @@
 ---
+import { translate } from '../lib/i18n';
 import Icon from './Icon.astro';
 import { articlePath, type Article } from '../lib/articles';
 import { feedEnabled, formattedDate, type Lang } from '../lib/site';
@@ -12,6 +13,7 @@ interface Props {
 }
 
 const { lang, title, description, entries, blog } = Astro.props;
+const t = translate(lang);
 ---
 <div class="page-head panel">
   <div class="container">
@@ -22,7 +24,7 @@ const { lang, title, description, entries, blog } = Astro.props;
     </div>
     {blog && feedEnabled && (
       <a class="button secondary small" href={`/${lang}/feed/feed.xml`}>
-        <Icon name="rss" size={17} /> {lang === 'de' ? 'Atom-Feed' : 'Atom feed'}
+        <Icon name="rss" size={17} /> {t('articles.atomFeed')}
       </a>
     )}
   </div>
@@ -34,7 +36,7 @@ const { lang, title, description, entries, blog } = Astro.props;
         {entry.collection === 'blog' ? <>
           <span>{entry.data.category}</span>
           <time datetime={entry.data.date.toISOString()}>{formattedDate(entry.data.date, lang)}</time>
-        </> : <span><Icon name="book" size={22} /> {lang === 'de' ? 'Anleitung' : 'Guide'} {i + 1}</span>}
+        </> : <span><Icon name="book" size={22} /> {t('articles.guide', { number: i + 1 })}</span>}
       </div>
       <div>
         <h2>{entry.data.title}</h2>
@@ -43,7 +45,7 @@ const { lang, title, description, entries, blog } = Astro.props;
       <div class="arrow"><Icon name="arrow" size={23} /></div>
     </a>
   ))}
-  {entries.length === 0 && <p>{lang === 'de' ? 'Noch keine Beiträge veröffentlicht.' : 'No articles published yet.'}</p>}
+  {entries.length === 0 && <p>{t('articles.empty')}</p>}
 </div>
 
 <style>

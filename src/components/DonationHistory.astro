@@ -1,6 +1,7 @@
 ---
 import type { CurrencyHistory } from '../lib/donation-history';
-import type { Lang } from '../lib/site';
+import { translate } from '../lib/i18n';
+import { localeFor, type Lang } from '../lib/site';
 
 interface Props {
   lang: Lang;
@@ -9,8 +10,8 @@ interface Props {
 }
 
 const { lang, history, example = false } = Astro.props;
-const de = lang === 'de';
-const locale = de ? 'de-DE' : 'en-GB';
+const t = translate(lang);
+const locale = localeFor(lang);
 const providers = [
   { key: 'github', label: 'GitHub' },
   { key: 'patreon', label: 'Patreon' },
@@ -30,15 +31,10 @@ function periodLabel(months: CurrencyHistory['months']) {
   if (!count) return '';
   const newest = months[0].month;
   const oldest = months[count - 1].month;
-  if (count === 1) {
-    return de
-      ? `1 erfasster Monat (${formatMonth(newest, 'long')})`
-      : `1 reported month (${formatMonth(newest, 'long')})`;
-  }
-  const span = `${formatMonth(oldest, 'short')} – ${formatMonth(newest, 'short')}`;
-  return de
-    ? `${count} erfasste Monate (${span})`
-    : `${count} reported months (${span})`;
+  const range = count === 1
+    ? formatMonth(newest, 'long')
+    : `${formatMonth(oldest, 'short')} – ${formatMonth(newest, 'short')}`;
+  return t('history.period', { count, range });
 }
 
 // Pass an exact decimal string so large integer cents never lose precision via float division.
@@ -48,44 +44,19 @@ const formatCurrency = (cents: number, currency: string) =>
   new Intl.NumberFormat(locale, { style: 'currency', currency, currencyDisplay: 'code' })
     .format(centsLiteral(cents));
 
-const t = de ? {
-  heading: 'Spendenverlauf',
-  intro: 'Einmalige und regelmäßige Spenden nach Abzug von Gebühren und Erstattungen.',
-  exampleLead: 'Beispieldaten',
-  exampleBody: 'Alle Beträge in diesem Abschnitt sind frei erfunden.',
-  empty: 'Noch keine bestätigten Spendeneingänge vorhanden.',
-  netReceived: (currency: string) => `Netto erhalten (${currency})`,
-  caption: (currency: string) => `Monatliche Netto-Spenden in ${currency}`,
-  month: 'Monat',
-  total: 'Gesamt',
-  missing: 'Keine Angabe',
-  note: 'Ein Strich (—) steht für fehlende Angaben. Die Summe umfasst nur die erfassten Beträge.',
-} : {
-  heading: 'Donation history',
-  intro: 'One-time and recurring donations after fees and refunds.',
-  exampleLead: 'Example data',
-  exampleBody: 'All figures in this section are made up for demonstration.',
-  empty: 'No confirmed donation receipts available yet.',
-  netReceived: (currency: string) => `Net received (${currency})`,
-  caption: (currency: string) => `Monthly net donations in ${currency}`,
-  month: 'Month',
-  total: 'Total',
-  missing: 'No data',
-  note: 'A dash (—) marks missing data. Totals include only reported amounts.',
-};
 ---
 <section id="donation-history">
-  <h2>{t.heading}</h2>
-  <p class="intro">{t.intro}</p>
+  <h2>{t('history.heading')}</h2>
+  <p class="intro">{t('history.intro')}</p>
 
   {example && (
     <div class="example" role="note">
-      <p><strong>{t.exampleLead}</strong> · {t.exampleBody}</p>
+      <p><strong>{t('history.exampleLead')}</strong> · {t('history.exampleBody')}</p>
     </div>
   )}
 
   {history.length === 0 ? (
-    <p class="empty">{t.empty}</p>
+    <p class="empty">{t('history.empty')}</p>
   ) : (
     <>
       <div class="currencies">
@@ -96,19 +67,19 @@ const t = de ? {
             <div class="currency">
               <div class="summary">
                 <div>
-                  <h3 id={headingId}>{t.netReceived(currency)}</h3>
+                  <h3 id={headingId}>{t('history.netReceived', { currency })}</h3>
                   {period && <p class="period">{period}</p>}
                 </div>
                 <strong class="grand-total">{formatCurrency(total.total, currency)}</strong>
               </div>
               <div class="table-wrap" role="region" aria-labelledby={headingId} tabindex="0">
                 <table>
-                  <caption class="sr-only">{t.caption(currency)}</caption>
+                  <caption class="sr-only">{t('history.caption', { currency })}</caption>
                   <thead>
                     <tr>
-                      <th scope="col">{t.month}</th>
+                      <th scope="col">{t('history.month')}</th>
                       {providers.map(({ label }) => <th scope="col" class="num">{label}</th>)}
-                      <th scope="col" class="num">{t.total}</th>
+                      <th scope="col" class="num">{t('history.total')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -125,7 +96,7 @@ const t = de ? {
                           return (
                             <td class:list={['num', { missing: value === undefined }]}>
                               {value === undefined
-                                ? <><span aria-hidden="true">—</span><span class="sr-only">{t.missing}</span></>
+                                ? <><span aria-hidden="true">—</span><span class="sr-only">{t('history.missing')}</span></>
                                 : formatNumber(value)}
                             </td>
                           );
@@ -136,13 +107,13 @@ const t = de ? {
                   </tbody>
                   <tfoot>
                     <tr>
-                      <th scope="row">{t.total}</th>
+                      <th scope="row">{t('history.total')}</th>
                       {providers.map(({ key }) => {
                         const value = total[key];
                         return (
                           <td class:list={['num', { missing: value === undefined }]}>
                             {value === undefined
-                              ? <><span aria-hidden="true">—</span><span class="sr-only">{t.missing}</span></>
+                              ? <><span aria-hidden="true">—</span><span class="sr-only">{t('history.missing')}</span></>
                               : formatNumber(value)}
                           </td>
                         );
@@ -156,7 +127,7 @@ const t = de ? {
           );
         })}
       </div>
-      <p class="note">{t.note}</p>
+      <p class="note">{t('history.note')}</p>
     </>
   )}
 </section>

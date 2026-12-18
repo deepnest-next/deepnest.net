@@ -1,4 +1,5 @@
 ---
+import { translate } from '../../../lib/i18n';
 import { render } from 'astro:content';
 import Page from '../../../layouts/Page.astro';
 import Icon from '../../../components/Icon.astro';
@@ -8,13 +9,18 @@ import { docsEnabled, formattedDate, languages, type Lang } from '../../../lib/s
 
 export async function getStaticPaths() {
   const paths = [];
-  for (const lang of languages) {
-    for (const section of ['blog', 'docs'] as const) {
-      if (section === 'docs' && !docsEnabled) continue;
+  for (const section of ['blog', 'docs'] as const) {
+    if (section === 'docs' && !docsEnabled) continue;
+    const translations = new Map<string, Record<Lang, string>>();
+    for (const lang of languages) {
       const entries = section === 'blog' ? await posts(lang) : await guides(lang);
-      for (const entry of [undefined, ...entries]) {
-        const slug = entry?.id.split('/')[1];
-        paths.push({ params: { lang, section, slug }, props: { lang, section, entries, entry } });
+      paths.push({ params: { lang, section, slug: undefined }, props: { lang, section, entries } });
+      for (const entry of entries) {
+        const slug = entry.id.split('/')[1];
+        const alternates = translations.get(slug) ?? {};
+        alternates[lang] = articlePath(entry);
+        translations.set(slug, alternates);
+        paths.push({ params: { lang, section, slug }, props: { lang, section, entries, entry, alternates } });
       }
     }
   }
@@ -26,28 +32,21 @@ interface Props {
   section: 'blog' | 'docs';
   entries: Article[];
   entry?: Article;
+  alternates?: Partial<Record<Lang, string>>;
 }
 
-const { lang, section, entries, entry } = Astro.props;
-const de = lang === 'de';
+const { lang, section, entries, entry, alternates } = Astro.props;
+const t = translate(lang);
 const blog = section === 'blog';
-const title = blog ? 'Blog' : de ? 'Dokumentation' : 'Documentation';
-const description = blog
-  ? de ? 'Tipps aus der Werkstatt, neue Versionen und Downloads für deepnest-next.'
-       : 'Workshop tips, releases and downloads for deepnest-next.'
-  : de ? 'Von der ersten Zeichnung bis zum fertigen Schnittplan mit deepnest-next.'
-       : 'Go from your first drawing to a finished cutting layout with deepnest-next.';
-const other = de ? 'en' : 'de';
-const translations = entry && (blog ? await posts(other) : await guides(other));
-const translated = translations?.find(item => item.id === other + '/' + Astro.params.slug);
-const alternate = entry ? translated ? articlePath(translated) : null : `/${other}/${section}/`;
+const title = blog ? t('common.blog') : t('articles.documentation');
+const description = blog ? t('articles.blogDescription') : t('articles.docsDescription');
 const index = `/${lang}/${section}/`;
 const { Content, headings } = entry ? await render(entry) : { Content: null, headings: [] };
 const sections = headings.filter(heading => heading.depth === 2);
 const siblings = entries.filter(item => item.id !== entry?.id);
 ---
 <Page lang={lang} title={entry?.data.title ?? title} description={entry?.data.description ?? description}
-  alternate={alternate} source={entry && `src/content/${section}/${entry.id}.md`}>
+  {alternates} source={entry && `src/content/${section}/${entry.id}.md`}>
   {entry && Content ? (
     <div class="container section reading">
       <article>
@@ -61,13 +60,13 @@ const siblings = entries.filter(item => item.id !== entry?.id);
       <aside>
         {sections.length > 0 && (
           <nav aria-labelledby="topics">
-            <h2 id="topics">{de ? 'Auf dieser Seite' : 'On this page'}</h2>
+            <h2 id="topics">{t('articles.onThisPage')}</h2>
             {sections.map(heading => <a href={'#' + heading.slug}>{heading.text}</a>)}
           </nav>
         )}
         {siblings.length > 0 && (
           <nav aria-labelledby="related">
-            <h2 id="related">{blog ? de ? 'Weitere Beiträge' : 'More posts' : de ? 'Weitere Anleitungen' : 'More guides'}</h2>
+            <h2 id="related">{blog ? t('articles.morePosts') : t('articles.moreGuides')}</h2>
             {siblings.slice(0, 3).map(item => <a href={articlePath(item)}>{item.data.title}</a>)}
           </nav>
         )}

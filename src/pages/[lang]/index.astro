@@ -4,41 +4,39 @@ import Icon from '../../components/Icon.astro';
 import Features from '../../components/Features.astro';
 import Gallery from '../../components/Gallery.astro';
 import Downloads from '../../components/Downloads.astro';
+import { translate } from '../../lib/i18n';
 import { getReleases } from '../../lib/release';
-import { github, localePaths, routes, type Lang } from '../../lib/site';
+import { github, legacyId, localePaths, routes, type Lang } from '../../lib/site';
 
 export const getStaticPaths = localePaths;
 interface Props { lang: Lang }
 const { lang } = Astro.props;
+const t = translate(lang);
 const { stable: release, beta } = await getReleases();
-const de = lang === 'de';
-const title = de ? 'Open-Source-Software für 2D-Nesting' : 'Open-source 2D nesting software';
 ---
-<Page lang={lang} title={title} source="src/pages/[lang]/index.astro">
+<Page lang={lang} title={t('home.title')} source="src/pages/[lang]/index.astro">
   <section class="hero" aria-labelledby="deepnest-next-2d-nesting-and-bin-packaging-software">
     <img class="hero-image" src="/img/laser-cutting.webp" width="1942" height="809" alt="" fetchpriority="high" />
     <div class="container">
       <a class="release" id={`deepnest-next-${release.tag_name.replaceAll('.', '-')}-stable`} href={release.html_url}>
         <span class="dot"></span>
         {release.tag_name}
-        <span class="release-label">{de ? 'Stabile Version' : 'Stable release'}</span>
+        <span class="release-label">{t('home.hero.stableRelease')}</span>
         <Icon name="external" size={15} />
       </a>
       <h1 id="deepnest-next-2d-nesting-and-bin-packaging-software">
-        {de ? 'Besser schachteln.' : 'Smarter nesting.'}
-        <span>{de ? 'Weniger Verschnitt.' : 'Less waste.'}</span>
+        {t('home.hero.headingLead')}
+        <span>{t('home.hero.headingAccent')}</span>
       </h1>
-      <p id={de ? 'fuer-plotter-laser-and-plasma-schneidemaschienen-sowie-andere-cnc-maschinen' : 'for-plotters-laser-and-plasma-cutters-and-other-cnc-machines'}>{de
-        ? 'Mit deepnest-next platzierst du deine Teile automatisch und platzsparend auf einer Platte. Kostenlos und Open Source für Laser, Plasma, Plotter und CNC.'
-        : 'Free, open-source 2D nesting software that fits more parts on every sheet. Built for laser cutters, plasma cutters, plotters and CNC machines.'}</p>
+      <p id={legacyId(lang, 'for-plotters-laser-and-plasma-cutters-and-other-cnc-machines')}>{t('home.hero.lead')}</p>
       <div class="actions">
         <a class="button primary" href="#goto-download">
           <Icon name="download" size={21} />
-          {de ? 'Kostenlos laden' : 'Download free'}
+          {t('home.hero.downloadCta')}
         </a>
         <a class="button repository" href={github}>
           <Icon name="github" size={21} />
-          {de ? 'Auf GitHub' : 'View on GitHub'}
+          {t('home.hero.githubCta')}
         </a>
       </div>
       <div class="systems">
@@ -46,7 +44,7 @@ const title = de ? 'Open-Source-Software für 2D-Nesting' : 'Open-source 2D nest
           <span><Icon name={os} size={os === 'Linux' ? 21 : 16} />{os}</span>
         ))}
         <a class="text-link donate" href={`/${lang}/${routes[lang].sponsors}/`}>
-          <Icon name="heart" size={17} />{de ? 'Spenden' : 'Donate'}
+          <Icon name="heart" size={17} />{t('home.hero.donate')}
         </a>
       </div>
     </div>

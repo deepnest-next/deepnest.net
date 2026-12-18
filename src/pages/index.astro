@@ -1,5 +1,6 @@
 ---
-import { defaultLanguage, languages, labels } from '../lib/site';
+import { defaultLanguage, languages } from '../lib/site';
+import { translate } from '../lib/i18n';
 ---
 <!doctype html>
 <html lang={defaultLanguage}>
@@ -7,24 +8,24 @@ import { defaultLanguage, languages, labels } from '../lib/site';
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>deepnest-next</title>
-    <meta name="description" content={labels[defaultLanguage].description} />
+    <meta name="description" content={translate(defaultLanguage)('common.description')} />
     {languages.map(lang => <link rel="alternate" hreflang={lang} href={new URL(`/${lang}/`, Astro.site)} />)}
     <link rel="alternate" hreflang="x-default" href={Astro.site} />
     <script define:vars={{ languages, defaultLanguage }}>
       let stored;
       try { stored = sessionStorage.getItem('locale'); } catch {}
       const browser = (navigator.languages || [navigator.language])
-        .map(locale => locale.toLowerCase().split('-')[0])
-        .find(locale => languages.includes(locale));
+        .flatMap(locale => [locale, locale.split('-')[0]])
+        .map(locale => languages.find(lang => lang.toLowerCase() === locale.toLowerCase()))
+        .find(Boolean);
       const lang = languages.includes(stored) ? stored : browser || defaultLanguage;
       location.replace('/' + lang + '/' + location.search + location.hash);
     </script>
   </head>
   <body>
     <main>
-      <img src="/android-chrome-192x192.png" width="72" height="72" alt="" />
-      <h1>deepnest-next</h1>
-      {languages.map(lang => <a lang={lang} href={`/${lang}/`}>{labels[lang].language}</a>)}
+      <h1><img src="/img/logo_deepnest_new24_1.svg" width="191" height="80" alt="deepnest-next" /></h1>
+      {languages.map(lang => <a lang={lang} href={`/${lang}/`}>{translate(lang)('common.language')}</a>)}
     </main>
   </body>
 </html>

@@ -2,15 +2,11 @@
 import type { Lang } from '../lib/site';
 interface Props { lang: Lang }
 ---
-<a class="brand" href={`/${Astro.props.lang}/`} aria-label="deepnest-next">
-  <img src="/android-chrome-192x192.png" alt="" width="40" height="40" />
-  <span>deepnest<span class="suffix">-next</span></span>
+<a class="brand" href={`/${Astro.props.lang}/`}>
+  <img src="/img/logo_deepnest_new24_1.svg" alt="deepnest-next" width="331" height="139" />
 </a>
 <style>
-  .brand { display: inline-flex; gap: .55rem; align-items: center; font-size: 1.55rem; line-height: 1; letter-spacing: -.055em; font-weight: 780; white-space: nowrap; color: var(--ink); }
-  .suffix { color: var(--accent); }
-  @media (max-width: 520px) {
-    .brand { font-size: clamp(1.05rem, 4.65vw, 1.27rem); gap: .4rem; }
-    img { width: 32px; height: 32px; }
-  }
+  .brand { flex: none; }
+  img { width: auto; height: 64px; }
+  @media (max-width: 600px) { img { height: 48px; } }
 </style>

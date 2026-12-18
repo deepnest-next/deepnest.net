@@ -9,9 +9,18 @@ yarn dev
 
 Open [the local site](http://127.0.0.1:4321/). Use `yarn astro dev status` and `yarn astro dev stop` for a background dev server.
 
+## Languages
+
+The [translator guide](src/locales/README.md) covers the i18next JSON format, Weblate settings and placeholders. Astro reads the files at build time. The browser only receives the rendered page.
+
+1. Copy `src/locales/en.json` to a file named with the new language tag, for example `src/locales/pt-BR.json`. Translate the values and adapt the plural forms. Keep the same tag and capitalization for all folders.
+2. Add the tag to `languages` in [config.page.json](config.page.json) when the translation is ready. Keep `defaultLanguage` in that list. The selector, localized routes, 404 pages and feeds follow this list.
+3. Put localized legal pages in `src/content/legal/<lang>/imprint.html` and `privacy.html`. The default language requires both. Missing translations link to the default language. Keep existing page URLs and fragment IDs stable in [site.ts](src/lib/site.ts).
+4. Run `yarn test` and `ENABLE_DOCS=true yarn test:site`. Each build checks configured catalogs for missing, unknown or empty entries, plural forms and changed placeholders. Test the language selector, downloads and donation prompt in the preview.
+
 ## Blog and documentation
 
-Add a Markdown file in `src/content/blog/en/` or `src/content/blog/de/`. Use the same filename for both translations. For example, `reading-a-nest.md` appears at `/en/blog/reading-a-nest/` and `/de/blog/reading-a-nest/`.
+Add a Markdown file in `src/content/blog/<lang>/`. Use the same filename for all translations. The language menu links to the localized homepage when a post or guide has no published translation. For example, `reading-a-nest.md` appears at `/en/blog/reading-a-nest/` and `/de/blog/reading-a-nest/`.
 
 ```yaml
 ---
@@ -25,7 +34,7 @@ draft: true
 
 Remove `draft: true` to publish on the next build after the given date (UTC). Each language has its own Atom feed at `/<lang>/feed/feed.xml`. Set `enableFeed` to `false` in `config.page.json` to omit the feeds.
 
-Guides live under `src/content/docs/{en,de}/`. Use `title`, `description`, and an integer `order` in the frontmatter. Guides also support `draft: true`. Documentation is off by default. Change `enableDocs` to `true` in `config.page.json` and rebuild, or run `ENABLE_DOCS=true yarn dev` for a local preview. The build variable `ENABLE_DOCS=true` or `ENABLE_DOCS=false` overrides the file. With docs off, the build omits the routes, navigation links and sitemap entries. Restart the dev server after changing the environment.
+Guides live under `src/content/docs/<lang>/`. Use `title`, `description`, and an integer `order` in the frontmatter. Guides also support `draft: true`. Documentation is off by default. Change `enableDocs` to `true` in `config.page.json` and rebuild, or run `ENABLE_DOCS=true yarn dev` for a local preview. The build variable `ENABLE_DOCS=true` or `ENABLE_DOCS=false` overrides the file. With docs off, the build omits the routes, navigation links and sitemap entries. Restart the dev server after changing the environment.
 
 ## Verify the build
 
@@ -41,7 +50,7 @@ Each `test:site` command builds the site and checks the generated pages, donatio
 
 ## Releases and app notifications
 
-Each build reads the [GitHub releases](https://github.com/deepnest-next/deepnest/releases) once for both languages. The downloads section shows the newest stable release and, when available, the newest published prerelease tagged `vX.Y.Z-beta` or `vX.Y.Z-beta.N`. Drafts, alphas and release candidates are excluded. The main download and `/app_notifications.json` stay on stable. GitHub hosts the files. A new release or updated download count requires a rebuild.
+Each build reads the [GitHub releases](https://github.com/deepnest-next/deepnest/releases) once for all languages. The downloads section shows the newest stable release and, when available, the newest published prerelease tagged `vX.Y.Z-beta` or `vX.Y.Z-beta.N`. Drafts, alphas and release candidates are excluded. The main download and `/app_notifications.json` stay on stable. GitHub hosts the files. A new release or updated download count requires a rebuild.
 
 The [homepage donation appeal](src/components/DonationPrompt.astro) links to the localized sponsors page. Selecting a file opens a voluntary donation prompt. Both payment links use the same destinations as the sponsors page, configured in [site.ts](src/lib/site.ts). Downloads remain free. Without JavaScript the original file links still work directly.
 
@@ -51,11 +60,11 @@ Keep app announcements in `content/notifications/`. Copy an existing entry and g
 
 ## Supporters and donations
 
-The English and German pages share one build-time report. Configure access in an ignored local `.env` file or trusted Cloudflare Pages build secrets. Never expose tokens to the browser or untrusted branch builds. Rebuild after a payment, refund or visibility change.
+All languages share one build-time report. Configure access in an ignored local `.env` file or trusted Cloudflare Pages build secrets. Never expose tokens to the browser or untrusted branch builds. Rebuild after a payment, refund or visibility change.
 
 ### Show amounts without names
 
-The default for both platforms is totals only. These settings in [config.page.json](config.page.json) cover monthly and one-time contributions in both languages.
+The default for both platforms is totals only. These settings in [config.page.json](config.page.json) cover monthly and one-time contributions in all languages.
 
 ```json
 {
