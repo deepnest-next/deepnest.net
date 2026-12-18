@@ -1,7 +1,7 @@
 {
   "defaultLanguage": "en",
   "languages": ["en", "de"],
-  "enableDonationHistory": false,
+  "enableDonationHistory": true,
   "showSponsorNames": {
     "github": false,
     "patreon": false
