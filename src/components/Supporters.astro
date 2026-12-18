@@ -1,0 +1,88 @@
+---
+import Icon from './Icon.astro';
+import { formattedDate, type Lang } from '../lib/site';
+import { getSupport, type Support } from '../lib/sponsors';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const de = lang === 'de';
+const reports = await getSupport();
+const platforms = [
+  { id: 'github', name: 'GitHub' },
+  { id: 'patreon', name: 'Patreon' },
+] as const;
+const periods = [
+  { id: 'monthly', title: de ? 'Monatliche Unterstützung' : 'Monthly support' },
+  { id: 'once', title: de ? 'Erfasste Einmalspenden' : 'One-time donations to date' },
+] as const;
+function amount({ cents, currency }: Support) {
+  return new Intl.NumberFormat(lang, {
+    style: 'currency', currency, currencyDisplay: 'code', minimumFractionDigits: cents % 100 ? 2 : 0,
+  }).format(cents / 100);
+}
+---
+<section id="supporters">
+  <h2>{de ? 'Danke für eure Unterstützung' : 'Thank you to our supporters'}</h2>
+  <div class="totals">
+    {periods.map(({ id, title }) => {
+      const github = reports.github[id];
+      const patreon = reports.patreon[id];
+      const combined = github && patreon && !patreon.estimatedNet && github.currency === patreon.currency;
+      return (
+        <section id={id === 'monthly' ? 'monthly-pledges' : 'one-time-donations'}>
+          <h3>{title}</h3>
+          {combined && <strong>{amount({ ...github, cents: github.cents + patreon.cents })}</strong>}
+          {platforms.map(platform => {
+            const data = reports[platform.id][id];
+            return (
+              <div class="platform">
+                <div class="line">
+                  <span><Icon name={platform.id} size={18} />{platform.name}</span>
+                  {data
+                    ? <b>{data.estimatedNet && '≈ '}{amount(data)}</b>
+                    : <small>{de ? 'Noch keine Daten' : 'Data unavailable'}</small>}
+                </div>
+                {data && (
+                  <>
+                    {data.names.length > 0 && (
+                      <ul>
+                        {data.names.map(name => <li>{platform.id === 'github'
+                          ? <a class="text-link" href={`https://github.com/${name}`}>@{name}</a>
+                          : name}</li>)}
+                      </ul>
+                    )}
+                    <small>
+                      {data.estimatedNet && <a href="https://members.deepnest.net/">{de ? 'Schätzung nach Gebühren' : 'Estimate after fees'}</a>}
+                      {data.estimatedNet ? ' · ' : (de ? 'Stand ' : 'As of ')}
+                      <time datetime={data.date}>{formattedDate(new Date(data.date), lang)}</time>
+                    </small>
+                  </>
+                )}
+              </div>
+            );
+          })}
+        </section>
+      );
+    })}
+  </div>
+  <p>{de
+    ? 'Zusagen und Einmalspenden enthalten auch anonyme Beiträge. Wir zeigen sie vor Gebühren an, sofern keine Schätzung angegeben ist. Wir nennen nur öffentliche GitHub-Namen und freigegebene Patreon-Namen.'
+    : 'Pledges and donations include anonymous contributions. Amounts are before fees unless marked as estimates. We only list public GitHub handles and Patreon names shared with permission.'}</p>
+</section>
+<style>
+  #supporters { margin-bottom: var(--space); }
+  h2 { font-size: clamp(1.7rem, 3vw, 2.45rem); }
+  .totals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; margin-block: 1.75rem 1rem; }
+  .totals section { border: 1px solid var(--line); border-radius: .85rem; padding: clamp(1rem, 3vw, 1.75rem); }
+  h3 { margin-bottom: 1rem; }
+  strong { display: block; font-size: 2rem; letter-spacing: -.04em; margin-bottom: .75rem; }
+  .platform { border-top: 1px solid var(--line); padding-top: 1rem; }
+  .platform + .platform { margin-top: 1rem; }
+  .line, span, ul { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem .7rem; }
+  .line { justify-content: space-between; font-weight: 650; }
+  b { font-size: 1.25rem; letter-spacing: -.03em; }
+  ul { list-style: none; padding: 0; margin: .4rem 0; overflow-wrap: anywhere; }
+  small, p { font-size: .9rem; color: var(--copy); font-weight: 400; }
+  small a { text-decoration: underline; text-underline-offset: .2em; }
+  @media (max-width: 760px) { .totals { grid-template-columns: minmax(0, 1fr); gap: 1rem; } }
+</style>

@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import Supporters from './Supporters.astro';
 import type { Lang } from '../lib/site';
 
 interface Props { lang: Lang }
@@ -14,12 +15,12 @@ const quotes = de ? [
 const questions = de ? [
   ['wie-werden-die-sponsorengelder-verwendet', 'Wie werden die Sponsorengelder verwendet?', 'Damit bezahlen wir die Entwicklung neuer Funktionen, Fehlerbehebungen, den Betrieb der Server und die Arbeit an Anleitungen und Dokumentation.'],
   ['welche-vorteile-erhalte-ich-als-sponsor', 'Welche Vorteile erhalte ich als Sponsor?', 'Je nach Stufe nennen wir dich auf der Website, geben dir frühen Zugang zu neuen Funktionen oder bieten direkten Support. Auf höheren Stufen kannst du auch an der Planung mitwirken.'],
-  ['kann-ich-auch-einmalig-spenden', 'Kann ich auch einmalig spenden?', 'Ja. Auf GitHub Sponsors und Patreon kannst du das Projekt auch einmalig unterstützen.'],
+  ['kann-ich-auch-einmalig-spenden', 'Kann ich auch einmalig spenden?', 'Auf GitHub Sponsors kannst du eine einmalige Spende wählen. Auf Patreon sind Einzelzahlungen bei entsprechend gekennzeichneten Beiträgen möglich.'],
   ['ist-meine-spende-steuerlich-absetzbar', 'Ist meine Spende steuerlich absetzbar?', 'Bitte kläre mit deiner Steuerberatung, ob du deinen Beitrag absetzen kannst.'],
 ] : [
   ['how-are-the-sponsorship-funds-used', 'How are the sponsorship funds used?', 'Contributions pay for new features, bug fixes, servers, documentation and learning materials.'],
   ['what-benefits-do-i-receive-as-a-sponsor', 'What benefits do I receive as a sponsor?', 'Depending on the tier, we can feature you on the website, offer early access to new features or provide direct support. Higher tiers can also help shape the roadmap.'],
-  ['can-i-also-make-a-one-time-donation', 'Can I also make a one-time donation?', 'Yes. Both GitHub Sponsors and Patreon offer ways to make a one-time contribution.'],
+  ['can-i-also-make-a-one-time-donation', 'Can I also make a one-time donation?', 'Choose a one-time donation on GitHub Sponsors. On Patreon you can pay once for posts where a purchase option is available.'],
   ['is-my-donation-tax-deductible', 'Is my donation tax-deductible?', 'Please ask your tax advisor whether you can deduct your contribution.'],
 ];
 ---
@@ -38,6 +39,7 @@ const questions = de ? [
   </div>
 </div>
 <div class="container section">
+  <Supporters lang={Astro.props.lang} />
   <section class="sponsor" id={de ? 'aktuelle-sponsoren' : 'current-sponsors'}>
     <div>
       <p class="eyebrow">{de ? 'Hauptsponsor' : 'Main sponsor'}</p>

@@ -111,6 +111,27 @@
           "browser_download_url": "https://github.com/deepnest-next/deepnest/releases/download/v1.5.4/deepnest-v1.5.4-darwin-arm64.zip"
         }
       ]
+    },
+    {
+      "url": "https://api.github.com/repos/deepnest-next/deepnest/releases/452766904",
+      "id": 452766904,
+      "tag_name": "v1.6.0-beta.0",
+      "name": "v1.6.0-beta.0",
+      "draft": false,
+      "prerelease": true,
+      "created_at": "2026-11-20T14:06:21Z",
+      "published_at": "2026-11-20T14:12:05Z",
+      "html_url": "https://github.com/deepnest-next/deepnest/releases/tag/v1.6.0-beta.0",
+      "assets": [
+        {
+          "name": "deepnest-v1.6.0-beta.0-darwin-arm64.zip",
+          "state": "uploaded",
+          "content_type": "application/zip",
+          "size": 127426831,
+          "download_count": 4,
+          "browser_download_url": "https://github.com/deepnest-next/deepnest/releases/download/v1.6.0-beta.0/deepnest-v1.6.0-beta.0-darwin-arm64.zip"
+        }
+      ]
     }
   ],
   "notificationBody": "\n## We have released v1.6.0-beta.1!\n\n<p style=\"font-size: 16px; line-height: 1.6; margin-bottom: 15px;\">\nI don't want to talk to much, so this link will tell all <a href=\"https://github.com/deepnest-next/deepnest/releases/tag/v1.6.0-beta.1\" target=\"_blank\" style=\"color: #007bff; text-decoration: none;\">v1.6.0-beta.1</a>.</p>\n\n<p style=\"font-size: 16px; line-height: 1.6; margin-bottom: 15px;\">\nSorry for the long absence! There were a lot of family matters that required my attention. I hope you still love deepnest-next, though. </p>\n\n<p style=\"font-size: 14px; color: #777; text-align: center; margin-top: 30px;\">Many good wishes!<br>From your deepnest-next team!</p>\n\n",
