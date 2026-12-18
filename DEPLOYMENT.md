@@ -50,6 +50,8 @@ Set `GITHUB_TOKEN` in a local, ignored `.env` file or the Cloudflare Pages build
 
 ## Cloudflare Pages
 
+See [PREVIEWS.md](PREVIEWS.md) for the English and German preview URLs with documentation on and off.
+
 Project `deepnest-net` runs `yarn build` and serves `_site/`. The production branch is `main`. Push a feature branch for a preview. The Cloudflare Pages check on the commit reports its deployment URL. The build uses `CF_PAGES_URL` for preview canonicals and feeds and `https://www.deepnest.net` for production. The consent script loads on the production domains only.
 
 ## Homepage artwork
